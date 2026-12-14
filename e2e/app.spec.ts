@@ -139,6 +139,77 @@ test.describe("hodl.watch", () => {
     await expect.poll(async () => (await readStoredState(page))?.core?.init ?? false).toBe(false);
   });
 
+  test("importing credentials replaces the currently stored credentials", async ({ browser }) => {
+    const makeSeeded = (apiKey: string, secret: string) => ({
+      ...seededState,
+      apiKeys: {
+        ...seededState.apiKeys,
+        data: {
+          coinmate: {
+            exchangeId: "coinmate",
+            apiKey,
+            secret,
+            uid: "uid",
+            password: "",
+          },
+        },
+      },
+    });
+
+    const sourceContext = await browser.newContext();
+    const sourcePage = await sourceContext.newPage();
+    await mockExternalApis(sourcePage);
+    await seedState(sourcePage, makeSeeded("new-api-key", "new-secret"));
+    await expect(sourcePage.getByText("250 USD").first()).toBeVisible({ timeout: 20_000 });
+    await sourcePage.getByRole("button", { name: "Options" }).click();
+    await sourcePage.getByRole("button", { name: "generate export string" }).click();
+    const exported = await sourcePage.getByLabel("Exported settings string").inputValue();
+    await sourceContext.close();
+
+    const targetContext = await browser.newContext();
+    const page = await targetContext.newPage();
+    await mockExternalApis(page);
+    await seedState(page, makeSeeded("old-api-key", "old-secret"));
+    await expect(page.getByText("250 USD").first()).toBeVisible({ timeout: 20_000 });
+
+    await page.getByRole("button", { name: "Options" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByPlaceholder("Paste your exported settings").fill(exported);
+    await dialog.getByRole("button", { name: "import", exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "confirm import" }).click();
+
+    await expect(page.getByText("250 USD").first()).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(700);
+    await expect
+      .poll(async () => (await readStoredState(page))?.apiKeys?.data?.coinmate?.apiKey)
+      .toBe("new-api-key");
+    await expect
+      .poll(async () => (await readStoredState(page))?.apiKeys?.data?.coinmate?.secret)
+      .toBe("new-secret");
+    await targetContext.close();
+  });
+
+  test("reset app clears stored state even when confirmed right after opening", async ({
+    page,
+  }) => {
+    await mockExternalApis(page);
+    await seedState(page, seededState);
+    await expect(page.getByText("250 USD").first()).toBeVisible({ timeout: 20_000 });
+
+    await page.getByRole("button", { name: "Options" }).click();
+    let dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "RESET" }).click();
+    dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "confirm reset" }).click();
+
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole("button", { name: "start using" })).toBeVisible({
+      timeout: 5_000,
+    });
+    await expect.poll(async () => (await readStoredState(page))?.core?.init ?? false).toBe(false);
+    expect(Object.keys((await readStoredState(page))?.apiKeys?.data ?? {})).toHaveLength(0);
+  });
+
   test("protects exports with a passphrase and rejects a wrong passphrase", async ({ page }) => {
     await mockExternalApis(page);
     await seedState(page, seededState);

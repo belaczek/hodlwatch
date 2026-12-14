@@ -2,6 +2,7 @@ import { createAction, createSlice } from "@reduxjs/toolkit";
 import { DEFAULT_QUOTE_SYMBOL, QUOTE_SYMBOL_LIST, type QuoteSymbol } from "@/lib/constants";
 import { getInitializedCoreState, INITIAL_CORE_STATE } from "@/lib/coreDefaults";
 import { clearStorage } from "@/lib/localStorage";
+import { suspendPersistence } from "@/lib/persistence";
 import type { RootState } from "@/lib/types";
 import type { AppThunk } from "@/store/thunk";
 
@@ -51,6 +52,7 @@ export const setAppInitialized = initApp;
 export const updateServiceWorker = updateServiceWorkerAction;
 
 export const resetApp = (): AppThunk<void> => () => {
+  suspendPersistence();
   clearStorage();
   if (typeof window !== "undefined") {
     window.location.reload();

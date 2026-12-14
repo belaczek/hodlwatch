@@ -11,7 +11,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build": "vp build && node scripts/post-build.mjs",
+    "build": "vp build",
     "start": "vp preview --host 127.0.0.1 --port 3000",
     "preview": "vp preview --host 127.0.0.1 --port 3000",
     "cors-server": "node scripts/cors-server.mjs",

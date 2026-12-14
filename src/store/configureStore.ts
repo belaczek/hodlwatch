@@ -12,6 +12,7 @@ import {
 } from "@/lib/constants";
 import { INITIAL_CORE_STATE } from "@/lib/coreDefaults";
 import { loadState, saveState } from "@/lib/localStorage";
+import { isPersistenceSuspended } from "@/lib/persistence";
 import { sanitizeProxyUrl } from "@/lib/proxyUrl";
 import type {
   ApiCredentials,
@@ -302,6 +303,9 @@ export const makeStore = (preloadedState?: Partial<RootState>) => {
   });
 
   const persist = throttle(() => {
+    if (isPersistenceSuspended()) {
+      return;
+    }
     const {
       portfolio: portfolioState,
       core: coreState,

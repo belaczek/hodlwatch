@@ -228,6 +228,17 @@ export function isBlockedIp(ip) {
       return isBlockedIp(ipv4FromBytes(bytes, 12));
     }
 
+    // IPv4-translated addresses (::ffff:0:0:0/96), e.g. ::ffff:0:127.0.0.1.
+    if (
+      bytesAreZero(bytes, 0, 8) &&
+      bytes[8] === 0xff &&
+      bytes[9] === 0xff &&
+      bytes[10] === 0x00 &&
+      bytes[11] === 0x00
+    ) {
+      return true;
+    }
+
     // IPv4-compatible (::/96), NAT64 (64:ff9b::/96 and 64:ff9b:1::/48),
     // 6to4 (2002::/16), and Teredo (2001::/32) are blocked entirely.
     if (bytesAreZero(bytes, 0, 12)) return true;
@@ -403,8 +414,10 @@ function parsePositiveInt(raw, fallback) {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
 
-function parsePort(raw) {
-  const parsed = Number(String(raw ?? "").trim());
+export function parsePort(raw) {
+  const value = String(raw ?? "").trim();
+  if (value === "") return DEFAULT_PORT;
+  const parsed = Number(value);
   return Number.isInteger(parsed) && parsed >= 0 && parsed <= 65535 ? parsed : DEFAULT_PORT;
 }
 
@@ -766,13 +779,11 @@ async function handleRequest(req, res, config) {
   const requestOrigin = Array.isArray(originHeader) ? originHeader[0] : originHeader;
   let allowedOrigin = null;
 
-  if (requestOrigin !== undefined) {
-    if (typeof requestOrigin !== "string" || !config.allowedOrigins.includes(requestOrigin)) {
-      sendError(req, res, 403, "origin_not_allowed", "Origin is not allowed");
-      return;
-    }
-    allowedOrigin = requestOrigin;
+  if (typeof requestOrigin !== "string" || !config.allowedOrigins.includes(requestOrigin)) {
+    sendError(req, res, 403, "origin_not_allowed", "Origin is not allowed");
+    return;
   }
+  allowedOrigin = requestOrigin;
 
   const method = (req.method ?? "").toUpperCase();
 

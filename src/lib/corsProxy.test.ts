@@ -62,6 +62,7 @@ const filterResponseHeaders = corsProxy.filterResponseHeaders as (
   headers: Record<string, string | string[] | undefined>,
 ) => Record<string, string | string[]>;
 const parseAllowedOrigins = corsProxy.parseAllowedOrigins as (value: unknown) => string[];
+const parsePort = corsProxy.parsePort as (value: unknown) => number;
 const createProxyServer = corsProxy.createProxyServer as (options?: ProxyOptions) => http.Server;
 const ProxyError = corsProxy.ProxyError as new (
   statusCode: number,
@@ -345,6 +346,9 @@ describe("isBlockedIp", () => {
       "::ffff:7f00:1",
       "::ffff:169.254.169.254",
       "::ffff:192.168.1.1",
+      "::ffff:0:127.0.0.1",
+      "::ffff:0:169.254.169.254",
+      "::ffff:0:10.0.0.1",
       "::127.0.0.1",
     ]) {
       expect(isBlockedIp(address), address).toBe(true);
@@ -441,6 +445,23 @@ describe("parseAllowedOrigins", () => {
   });
 });
 
+describe("parsePort", () => {
+  it("defaults to 8080 when the port is unset or empty", () => {
+    expect(parsePort(undefined)).toBe(8080);
+    expect(parsePort(null)).toBe(8080);
+    expect(parsePort("")).toBe(8080);
+    expect(parsePort("   ")).toBe(8080);
+  });
+
+  it("accepts valid numeric ports and rejects invalid ones", () => {
+    expect(parsePort("3000")).toBe(3000);
+    expect(parsePort(8081)).toBe(8081);
+    expect(parsePort("0")).toBe(0);
+    expect(parsePort("99999")).toBe(8080);
+    expect(parsePort("not-a-port")).toBe(8080);
+  });
+});
+
 describe("cors proxy server", () => {
   it("handles allowed preflight requests with CORS and security headers", async () => {
     const { port } = await startProxy();
@@ -479,11 +500,26 @@ describe("cors proxy server", () => {
     expect(JSON.parse(response.body).error.code).toBe("origin_not_allowed");
   });
 
+  it("rejects requests without an Origin header", async () => {
+    const { port } = await startProxy({
+      lookup: async () => {
+        throw new Error("lookup must not be called");
+      },
+    });
+    const response = await requestProxy(port, {
+      path: "/https://api.example.com/v1/time",
+    });
+    expect(response.status).toBe(403);
+    expect(response.headers["access-control-allow-origin"]).toBeUndefined();
+    expect(JSON.parse(response.body).error.code).toBe("origin_not_allowed");
+  });
+
   it("rejects unsupported methods", async () => {
     const { port } = await startProxy();
     const response = await requestProxy(port, {
       method: "DELETE",
       path: "/https://api.example.com/v1/order",
+      headers: { origin: "http://localhost:3000" },
     });
     expect(response.status).toBe(405);
     expect(response.headers.allow).toBe("GET, POST, OPTIONS");
@@ -498,6 +534,7 @@ describe("cors proxy server", () => {
     });
     const response = await requestProxy(port, {
       path: "/http://api.example.com/v1/time",
+      headers: { origin: "http://localhost:3000" },
     });
     expect(response.status).toBe(403);
     expect(JSON.parse(response.body).error.code).toBe("scheme_not_allowed");
@@ -514,10 +551,15 @@ describe("cors proxy server", () => {
       "/https://127.0.0.1/",
       "/https://169.254.169.254/latest/meta-data",
       "/https://[::1]/",
+      "/https://[::ffff:0:127.0.0.1]/",
+      "/https://[::ffff:0:169.254.169.254]/",
       "/https://metadata.google.internal/computeMetadata/v1/",
       "/https://api.localhost/",
     ]) {
-      const response = await requestProxy(port, { path });
+      const response = await requestProxy(port, {
+        path,
+        headers: { origin: "http://localhost:3000" },
+      });
       expect(response.status, path).toBe(403);
       expect(JSON.parse(response.body).error.code, path).toBe("blocked_target");
       expect(response.headers["cache-control"]).toBe("no-store");
@@ -535,6 +577,7 @@ describe("cors proxy server", () => {
     });
     const response = await requestProxy(port, {
       path: "/https://mixed.example.com/",
+      headers: { origin: "http://localhost:3000" },
     });
     expect(response.status).toBe(403);
     expect(JSON.parse(response.body).error.code).toBe("blocked_target");
@@ -636,6 +679,7 @@ describe("cors proxy server", () => {
     const response = await requestProxy(port, {
       method: "POST",
       path: "/https://api.example.com/v1/order",
+      headers: { origin: "http://localhost:3000" },
       body: "this body is too large",
     });
     expect(response.status).toBe(413);
@@ -654,6 +698,7 @@ describe("cors proxy server", () => {
     });
     const response = await requestProxy(port, {
       path: "/https://api.example.com/redirect",
+      headers: { origin: "http://localhost:3000" },
     });
     expect(response.status).toBe(502);
     expect(JSON.parse(response.body).error.code).toBe("redirect_blocked");
@@ -672,6 +717,7 @@ describe("cors proxy server", () => {
     });
     const response = await requestProxy(port, {
       path: "/https://api.example.com/large",
+      headers: { origin: "http://localhost:3000" },
     });
     expect(response.status).toBe(502);
     expect(JSON.parse(response.body).error.code).toBe("response_too_large");
@@ -686,6 +732,7 @@ describe("cors proxy server", () => {
     });
     const response = await requestProxy(port, {
       path: "/https://api.example.com/v1/time",
+      headers: { origin: "http://localhost:3000" },
     });
     expect(response.status).toBe(504);
     expect(JSON.parse(response.body).error.code).toBe("upstream_timeout");

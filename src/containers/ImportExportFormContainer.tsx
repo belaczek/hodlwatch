@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FocusEvent } from "react";
 import { toast } from "sonner";
 import { exportStoreData, importStoreData, isStringValidExport } from "@/lib/localStorage";
+import { suspendPersistence } from "@/lib/persistence";
 import { openModal } from "@/store/modules/modals";
 import { useAppDispatch } from "@/store/hooks";
 import { MODAL_TYPES } from "@/lib/constants";
@@ -95,6 +96,7 @@ export default function ImportExportFormContainer() {
                 toast.error("Invalid import string");
                 return;
               }
+              suspendPersistence();
               window.location.reload();
             } catch {
               setImportError("Invalid import string");

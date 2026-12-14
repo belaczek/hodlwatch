@@ -7,12 +7,14 @@ import {
   TIME_FRAMES,
 } from "@/lib/constants";
 import type { QuoteSymbol, TimeFrameId } from "@/lib/constants";
-import { loadState, saveState } from "@/lib/localStorage";
+import { clearStorage, loadState, saveState } from "@/lib/localStorage";
+import { resumePersistence, suspendPersistence } from "@/lib/persistence";
 import { makeStore, migratePersistedState } from "@/store/configureStore";
 import { setExchangeCredentials } from "@/store/modules/apiKeys";
 import { setAppInitialized, setQuoteCurrency } from "@/store/modules/core";
 
 afterEach(() => {
+  resumePersistence();
   vi.useRealTimers();
   localStorage.clear();
 });
@@ -320,6 +322,20 @@ describe("persistence subscription", () => {
     vi.advanceTimersByTime(1);
     const afterWindow = loadState() as { core: { quoteSymbol: string } };
     expect(afterWindow.core.quoteSymbol).toBe("CZK");
+  });
+
+  test("does not overwrite storage after persistence is suspended and storage is cleared", () => {
+    vi.useFakeTimers();
+    const store = makeStore();
+    store.dispatch(setQuoteCurrency("EUR"));
+
+    suspendPersistence();
+    clearStorage();
+    store.dispatch(setQuoteCurrency("CZK"));
+    window.dispatchEvent(new Event("pagehide"));
+    vi.advanceTimersByTime(500);
+
+    expect(loadState()).toBeUndefined();
   });
 
   test("TIME_FRAMES contains only the supported persisted timeframes", () => {

@@ -1,10 +1,27 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { access, copyFile, mkdir } from "node:fs/promises";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite-plus";
+import { defineConfig, type Plugin } from "vite-plus";
+
+// GitHub Pages serves directory index files for nested routes. Emit the SPA
+// shell for `/app` and as the 404 fallback so deep links work on static hosting.
+const spaRoutesPlugin = (): Plugin => ({
+  name: "hodlwatch-spa-routes",
+  async closeBundle() {
+    const distDir = path.resolve("dist");
+    const indexFile = path.join(distDir, "index.html");
+    await mkdir(path.join(distDir, "app"), { recursive: true });
+    await copyFile(indexFile, path.join(distDir, "app", "index.html"));
+    await copyFile(indexFile, path.join(distDir, "404.html"));
+    await access(path.join(distDir, ".nojekyll"));
+    await access(path.join(distDir, "CNAME"));
+  },
+});
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), spaRoutesPlugin()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

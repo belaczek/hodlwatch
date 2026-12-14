@@ -132,7 +132,7 @@ All user data is stored under the `localStorage` key `state`. Existing data from
 - `vite.config.ts` holds the single Vite+ configuration for Vite plugins, Vitest, Oxlint, Oxfmt, tsrs type checks and staged-file checks. Vite+ bundles `tsrs` (the Rust port of the TypeScript 7 compiler), so there is no separate `typescript` package to maintain.
 - `pnpm check` runs Oxfmt formatting checks, Oxlint linting (with type-aware rules) and type checks. Use `pnpm exec vp check --fix` to format and apply safe lint fixes.
 - `pnpm exec vp staged` runs the staged-file check configured in `vite.config.ts`; `.vite-hooks/pre-commit` invokes it after `vp config`.
-- `scripts/post-build.mjs` copies the built SPA shell to `dist/app/index.html` and `dist/404.html` for GitHub Pages deep links and verifies `.nojekyll` and `CNAME` are present.
+- The `spaRoutesPlugin` in `vite.config.ts` emits the built SPA shell to `dist/app/index.html` and `dist/404.html` for GitHub Pages deep links and verifies `.nojekyll` and `CNAME` are present, so `vp build` alone produces deployable output.
 
 ## Deployment
 
