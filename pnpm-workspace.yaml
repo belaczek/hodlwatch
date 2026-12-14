@@ -1,0 +1,9 @@
+minimumReleaseAgeExclude:
+  - "@types/react@19.3.4"
+  - prettier@3.10.3
+allowBuilds:
+  bufferutil: false
+  ccxt: false
+  protobufjs: false
+overrides:
+  "ws@>=8.0.0 <8.23.0": "8.23.2"
