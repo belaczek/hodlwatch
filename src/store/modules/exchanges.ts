@@ -4,9 +4,7 @@ import { initialExchangesState } from "@/store/defaults";
 import type { AppThunk } from "@/store/thunk";
 
 const exchangesLoading = createAction("EXCHANGES_LOADING");
-const exchangesSuccess = createAction<{ exchangesList: ExchangeInfo[] }>(
-  "EXCHANGES_SUCCESS",
-);
+const exchangesSuccess = createAction<{ exchangesList: ExchangeInfo[] }>("EXCHANGES_SUCCESS");
 const exchangesFailure = createAction<{ error: unknown }>("EXCHANGES_FAILURE");
 
 const exchangesSlice = createSlice({
@@ -34,21 +32,19 @@ const exchangesSlice = createSlice({
 
 export default exchangesSlice.reducer;
 
-export const initExchangesList =
-  (): AppThunk<Promise<void>> => async (dispatch) => {
-    dispatch(exchangesLoading());
-    try {
-      const { default: getExchangeApiService } =
-        await import("@/lib/exchangeApiService");
-      const { getExchangesList } = getExchangeApiService();
-      const exchangesList = getExchangesList();
+export const initExchangesList = (): AppThunk<Promise<void>> => async (dispatch) => {
+  dispatch(exchangesLoading());
+  try {
+    const { default: getExchangeApiService } = await import("@/lib/exchangeApiService");
+    const { getExchangesList } = getExchangeApiService();
+    const exchangesList = getExchangesList();
 
-      dispatch(exchangesSuccess({ exchangesList }));
-    } catch (error) {
-      dispatch(exchangesFailure({ error }));
-      throw error;
-    }
-  };
+    dispatch(exchangesSuccess({ exchangesList }));
+  } catch (error) {
+    dispatch(exchangesFailure({ error }));
+    throw error;
+  }
+};
 
 export const exchangesDataSelector = (
   state: Partial<Pick<RootState, "exchanges">>,

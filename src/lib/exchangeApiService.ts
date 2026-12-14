@@ -44,9 +44,7 @@ export interface ExchangeInstance {
   fetchBalance: () => Promise<ExchangeBalance>;
 }
 
-type ExchangeConstructor = new (
-  config?: Record<string, unknown>,
-) => ExchangeInstance;
+type ExchangeConstructor = new (config?: Record<string, unknown>) => ExchangeInstance;
 
 export interface ExchangeApiService {
   fetchExchangeAccountBalance: (
@@ -58,13 +56,8 @@ export interface ExchangeApiService {
     apiCredentials?: ExchangeConfig,
   ) => Promise<ExchangeBalance>;
   getExchangesList: () => ExchangeInfo[];
-  getExchangeInstance: (
-    exchangeId: string,
-    config?: ExchangeConfig,
-  ) => ExchangeInstance | false;
-  getExchangeRequiredCredentialsList: (
-    exchangeId?: string,
-  ) => RequiredCredentials;
+  getExchangeInstance: (exchangeId: string, config?: ExchangeConfig) => ExchangeInstance | false;
+  getExchangeRequiredCredentialsList: (exchangeId?: string) => RequiredCredentials;
 }
 
 const CREDENTIAL_FIELDS = ["apiKey", "secret", "uid", "password"] as const;
@@ -77,9 +70,7 @@ const getExchangeIds = (): readonly string[] => {
   return exchanges.filter((id): id is string => typeof id === "string");
 };
 
-const getExchangeConstructor = (
-  exchangeId: unknown,
-): ExchangeConstructor | null => {
+const getExchangeConstructor = (exchangeId: unknown): ExchangeConstructor | null => {
   if (typeof exchangeId !== "string" || exchangeId.length === 0) return null;
 
   const exchangeIds = getExchangeIds();
@@ -97,9 +88,7 @@ const getExchangeConstructor = (
   return candidate as ExchangeConstructor;
 };
 
-const sanitizeExchangeConfig = (
-  config?: ExchangeConfig,
-): Record<string, unknown> => {
+const sanitizeExchangeConfig = (config?: ExchangeConfig): Record<string, unknown> => {
   const sanitized: Record<string, unknown> = {};
   if (!config || typeof config !== "object") return sanitized;
 
@@ -122,9 +111,7 @@ const sanitizeExchangeConfig = (
 };
 
 const exchangeIsCompatible = (exchangeInstance: ExchangeInstance): boolean =>
-  Boolean(
-    exchangeInstance.has?.privateAPI && exchangeInstance.has?.fetchBalance,
-  );
+  Boolean(exchangeInstance.has?.privateAPI && exchangeInstance.has?.fetchBalance);
 
 /**
  * Get instance of exchange api service.
@@ -165,7 +152,13 @@ export default function getExchangeApiService(): ExchangeApiService {
     // Some exchanges return 200 even when they are failure. This check tries to detect those failures
     const error = data?.info?.error;
     if (error) {
-      throw new Error(typeof error === "string" ? error : String(error));
+      throw new Error(
+        typeof error === "string"
+          ? error
+          : error instanceof Error
+            ? error.message
+            : "Exchange API error",
+      );
     }
 
     return data;
@@ -203,9 +196,7 @@ export default function getExchangeApiService(): ExchangeApiService {
   /**
    * Get api credentials requirements.
    */
-  const getExchangeRequiredCredentialsList = (
-    exchangeId?: string,
-  ): RequiredCredentials => {
+  const getExchangeRequiredCredentialsList = (exchangeId?: string): RequiredCredentials => {
     if (exchangeId) {
       const instance = getExchangeInstance(exchangeId);
       if (instance && instance.requiredCredentials) {

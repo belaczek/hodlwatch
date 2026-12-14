@@ -1,18 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  TF_1H,
-  TF_1D,
-  TF_1W,
-  TF_1M,
-  TF_6M,
-  TF_1Y,
-  TF_2Y,
-} from "@/lib/constants";
-import {
-  fetchCurrentPrice,
-  fetchOHLCV,
-  timeFrames,
-} from "@/lib/priceDataService";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { TF_1H, TF_1D, TF_1W, TF_1M, TF_6M, TF_1Y, TF_2Y } from "@/lib/constants";
+import { fetchCurrentPrice, fetchOHLCV, timeFrames } from "@/lib/priceDataService";
+
+const requestUrl = (input: RequestInfo | URL): URL => {
+  if (typeof input === "string") return new URL(input);
+  if (input instanceof URL) return input;
+  return new URL(input.url);
+};
 
 const jsonResponse = (body: unknown, status = 200): Response =>
   ({
@@ -36,7 +30,7 @@ describe("priceDataService", () => {
 
   const calledUrl = (callIndex = 0): URL => {
     const input = fetchMock.mock.calls[callIndex]?.[0];
-    return new URL(String(input));
+    return input ? requestUrl(input) : new URL("https://invalid.example/");
   };
 
   it("exposes the legacy timeframe definitions", () => {
@@ -130,7 +124,7 @@ describe("priceDataService", () => {
 
   it("dedupes baseSymbols, rejects the quote symbol, and merges requests", async () => {
     fetchMock.mockImplementation(async (input) => {
-      const url = new URL(String(input));
+      const url = requestUrl(input);
       const fsym = url.searchParams.get("fsym");
       if (fsym === "BTC") {
         return jsonResponse({ Data: [{ time: 10, close: 1 }] });
@@ -146,9 +140,7 @@ describe("priceDataService", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(
-      fetchMock.mock.calls.map(([input]) =>
-        new URL(String(input)).searchParams.get("fsym"),
-      ),
+      fetchMock.mock.calls.map(([input]) => requestUrl(input).searchParams.get("fsym")),
     ).toEqual(["BTC", "ETH"]);
     expect(result).toEqual({
       BTC: [{ time: 10_000, close: 1 }],
@@ -157,25 +149,17 @@ describe("priceDataService", () => {
   });
 
   it("returns {} without fetching when fetchOHLCV baseSymbols is empty or only the quote symbol", async () => {
-    await expect(
-      fetchOHLCV({ baseSymbols: [], quoteSymbol: "USD" }),
-    ).resolves.toEqual({});
-    await expect(
-      fetchOHLCV({ baseSymbols: undefined, quoteSymbol: "USD" }),
-    ).resolves.toEqual({});
-    await expect(
-      fetchOHLCV({ baseSymbols: ["USD"], quoteSymbol: "USD" }),
-    ).resolves.toEqual({});
-    await expect(
-      fetchOHLCV({ baseSymbols: [""], quoteSymbol: "USD" }),
-    ).resolves.toEqual({});
+    await expect(fetchOHLCV({ baseSymbols: [], quoteSymbol: "USD" })).resolves.toEqual({});
+    await expect(fetchOHLCV({ baseSymbols: undefined, quoteSymbol: "USD" })).resolves.toEqual({});
+    await expect(fetchOHLCV({ baseSymbols: ["USD"], quoteSymbol: "USD" })).resolves.toEqual({});
+    await expect(fetchOHLCV({ baseSymbols: [""], quoteSymbol: "USD" })).resolves.toEqual({});
 
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("returns {} for each failed symbol in fetchOHLCV", async () => {
     fetchMock.mockImplementation(async (input) => {
-      const url = new URL(String(input));
+      const url = requestUrl(input);
       const fsym = url.searchParams.get("fsym");
       if (fsym === "BTC") {
         return jsonResponse({ Response: "Error", Message: "rate limited" });
@@ -200,9 +184,7 @@ describe("priceDataService", () => {
   it("returns {} when a single fetchOHLCV request fails", async () => {
     fetchMock.mockRejectedValue(new Error("offline"));
 
-    await expect(
-      fetchOHLCV({ baseSymbols: ["BTC"], quoteSymbol: "USD" }),
-    ).resolves.toEqual({});
+    await expect(fetchOHLCV({ baseSymbols: ["BTC"], quoteSymbol: "USD" })).resolves.toEqual({});
   });
 
   it("fetches current prices via pricemulti and maps by quoteSymbol", async () => {
@@ -220,7 +202,8 @@ describe("priceDataService", () => {
     });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const rawUrl = String(fetchMock.mock.calls[0]?.[0]);
+    const firstInput = fetchMock.mock.calls[0]?.[0];
+    const rawUrl = firstInput ? requestUrl(firstInput).toString() : "";
     expect(rawUrl).toBe(
       "https://min-api.cryptocompare.com/data/pricemulti?fsyms=BTC,ETH,LTC&tsyms=EUR&extraParam=hodl.watch",
     );
@@ -239,15 +222,11 @@ describe("priceDataService", () => {
   });
 
   it("returns {} without fetching when fetchCurrentPrice baseSymbols is empty", async () => {
-    await expect(
-      fetchCurrentPrice({ baseSymbols: [], quoteSymbol: "USD" }),
-    ).resolves.toEqual({});
+    await expect(fetchCurrentPrice({ baseSymbols: [], quoteSymbol: "USD" })).resolves.toEqual({});
     await expect(
       fetchCurrentPrice({ baseSymbols: undefined, quoteSymbol: "USD" }),
     ).resolves.toEqual({});
-    await expect(
-      fetchCurrentPrice({ baseSymbols: [""], quoteSymbol: "USD" }),
-    ).resolves.toEqual({});
+    await expect(fetchCurrentPrice({ baseSymbols: [""], quoteSymbol: "USD" })).resolves.toEqual({});
 
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -255,27 +234,25 @@ describe("priceDataService", () => {
   it("throws on HTTP failure in fetchCurrentPrice", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ Message: "bad" }, 500));
 
-    await expect(
-      fetchCurrentPrice({ baseSymbols: ["BTC"], quoteSymbol: "USD" }),
-    ).rejects.toThrow(/500/);
+    await expect(fetchCurrentPrice({ baseSymbols: ["BTC"], quoteSymbol: "USD" })).rejects.toThrow(
+      /500/,
+    );
   });
 
   it("throws on CryptoCompare API error in fetchCurrentPrice", async () => {
-    fetchMock.mockResolvedValue(
-      jsonResponse({ Response: "Error", Message: "rate limited" }, 200),
-    );
+    fetchMock.mockResolvedValue(jsonResponse({ Response: "Error", Message: "rate limited" }, 200));
 
-    await expect(
-      fetchCurrentPrice({ baseSymbols: ["BTC"], quoteSymbol: "USD" }),
-    ).rejects.toThrow("rate limited");
+    await expect(fetchCurrentPrice({ baseSymbols: ["BTC"], quoteSymbol: "USD" })).rejects.toThrow(
+      "rate limited",
+    );
   });
 
   it("throws on network failure in fetchCurrentPrice", async () => {
     fetchMock.mockRejectedValue(new Error("network down"));
 
-    await expect(
-      fetchCurrentPrice({ baseSymbols: ["BTC"], quoteSymbol: "USD" }),
-    ).rejects.toThrow("network down");
+    await expect(fetchCurrentPrice({ baseSymbols: ["BTC"], quoteSymbol: "USD" })).rejects.toThrow(
+      "network down",
+    );
   });
 
   it("throws on malformed JSON in fetchCurrentPrice", async () => {
@@ -287,9 +264,9 @@ describe("priceDataService", () => {
       },
     } as unknown as Response);
 
-    await expect(
-      fetchCurrentPrice({ baseSymbols: ["BTC"], quoteSymbol: "USD" }),
-    ).rejects.toThrow(/parse/i);
+    await expect(fetchCurrentPrice({ baseSymbols: ["BTC"], quoteSymbol: "USD" })).rejects.toThrow(
+      /parse/i,
+    );
   });
 
   it("aborts requests after the timeout", async () => {

@@ -13,17 +13,10 @@ const timeFrameList = Object.values(TIME_FRAMES);
 /**
  * Timeframe selector component
  */
-export default function TimeFrames({
-  activeTf,
-  onChange,
-  className = "",
-}: TimeFramesProps) {
+export default function TimeFrames({ activeTf, onChange, className = "" }: TimeFramesProps) {
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const handleKeyDown = (
-    event: KeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex: number | null = null;
     if (event.key === "ArrowRight") {
       nextIndex = (index + 1) % timeFrameList.length;

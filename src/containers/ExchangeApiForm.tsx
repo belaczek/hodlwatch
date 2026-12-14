@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useMemo, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { DEFAULT_PROXY_URL } from "@/lib/constants";
@@ -10,10 +8,7 @@ import { useExchangeApiService } from "@/hooks/useExchangeApiService";
 import type { ExchangeCredentialsInput } from "@/hooks/useExchangeApiService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { deleteApiKeys, saveApiCredentials } from "@/store/actions";
-import {
-  activeProxySelector,
-  apiKeysByIdSelector,
-} from "@/store/modules/apiKeys";
+import { activeProxySelector, apiKeysByIdSelector } from "@/store/modules/apiKeys";
 import { exchangeByIdSelector } from "@/store/modules/exchanges";
 import { openModal } from "@/store/modules/modals";
 import { unusedExchangesListSelector } from "@/store/selectors";
@@ -57,13 +52,9 @@ const defaultRequiredFields: RequiredFields = {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const readString = (value: unknown): string =>
-  typeof value === "string" ? value : "";
+const readString = (value: unknown): string => (typeof value === "string" ? value : "");
 
-const buildInitialFormState = (
-  editExchangeId?: string | null,
-  apiKeys?: unknown,
-): FormState => {
+const buildInitialFormState = (editExchangeId?: string | null, apiKeys?: unknown): FormState => {
   const credentials = isRecord(apiKeys) ? apiKeys : {};
   const savedProxy = readString(credentials.proxy);
   return {
@@ -95,9 +86,7 @@ export default function ExchangeApiForm({
   const dispatch = useAppDispatch();
   const service = useExchangeApiService();
 
-  const unusedExchangesState: unknown = useAppSelector(
-    unusedExchangesListSelector,
-  );
+  const unusedExchangesState: unknown = useAppSelector(unusedExchangesListSelector);
   const unusedExchanges = useMemo(() => {
     if (!Array.isArray(unusedExchangesState)) {
       return [];
@@ -125,8 +114,7 @@ export default function ExchangeApiForm({
 
   const activeGlobalProxyState: unknown = useAppSelector(activeProxySelector);
   const activeGlobalProxy =
-    typeof activeGlobalProxyState === "string" &&
-    activeGlobalProxyState.length > 0
+    typeof activeGlobalProxyState === "string" && activeGlobalProxyState.length > 0
       ? activeGlobalProxyState
       : undefined;
 
@@ -141,9 +129,7 @@ export default function ExchangeApiForm({
       return { formFields: defaultRequiredFields, proxyRequired: false };
     }
     try {
-      const required = service.getExchangeRequiredCredentialsList(
-        formData.exchangeId,
-      );
+      const required = service.getExchangeRequiredCredentialsList(formData.exchangeId);
       const instance = service.getExchangeInstance(formData.exchangeId);
       return {
         formFields: {
@@ -159,41 +145,38 @@ export default function ExchangeApiForm({
     }
   }, [service, formData.exchangeId]);
 
-  const handleChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-      const target = event.target;
-      const name = target.name;
+  const handleChange = useCallback((event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const target = event.target;
+    const name = target.name;
 
-      if (target instanceof HTMLInputElement && target.type === "checkbox") {
-        if (name === "useProxy") {
-          const checked = target.checked;
-          setFormData((prev) => ({ ...prev, useProxy: checked }));
-        }
-        return;
+    if (target instanceof HTMLInputElement && target.type === "checkbox") {
+      if (name === "useProxy") {
+        const checked = target.checked;
+        setFormData((prev) => ({ ...prev, useProxy: checked }));
       }
+      return;
+    }
 
-      const value = target.value;
-      setFormData((prev) => {
-        switch (name) {
-          case "exchangeId":
-            return { ...prev, exchangeId: value || null };
-          case "apiKey":
-            return { ...prev, apiKey: value };
-          case "secret":
-            return { ...prev, secret: value };
-          case "uid":
-            return { ...prev, uid: value };
-          case "password":
-            return { ...prev, password: value };
-          case "proxy":
-            return { ...prev, proxy: value };
-          default:
-            return prev;
-        }
-      });
-    },
-    [],
-  );
+    const value = target.value;
+    setFormData((prev) => {
+      switch (name) {
+        case "exchangeId":
+          return { ...prev, exchangeId: value || null };
+        case "apiKey":
+          return { ...prev, apiKey: value };
+        case "secret":
+          return { ...prev, secret: value };
+        case "uid":
+          return { ...prev, uid: value };
+        case "password":
+          return { ...prev, password: value };
+        case "proxy":
+          return { ...prev, proxy: value };
+        default:
+          return prev;
+      }
+    });
+  }, []);
 
   const handleSubmit = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
@@ -202,8 +185,7 @@ export default function ExchangeApiForm({
         return;
       }
 
-      const { exchangeId, useProxy, proxy, apiKey, secret, uid, password } =
-        formData;
+      const { exchangeId, useProxy, proxy, apiKey, secret, uid, password } = formData;
 
       if (!exchangeId) {
         return;
@@ -218,9 +200,7 @@ export default function ExchangeApiForm({
       setSubmitting(true);
       setSubmitError(null);
 
-      const resolvedProxy = useProxy
-        ? normalizeProxyUrl(trimmedProxy)
-        : activeGlobalProxy;
+      const resolvedProxy = useProxy ? normalizeProxyUrl(trimmedProxy) : activeGlobalProxy;
       const credentials: ExchangeCredentialsInput = {
         apiKey,
         secret,
@@ -271,16 +251,11 @@ export default function ExchangeApiForm({
     <form onSubmit={handleSubmit} autoComplete="off">
       <div className="space-y-4">
         <div className="space-y-1">
-          <label
-            className={labelClassName}
-            htmlFor={editExchangeId ? undefined : "exchangeId"}
-          >
+          <label className={labelClassName} htmlFor={editExchangeId ? undefined : "exchangeId"}>
             exchange
           </label>
           {editExchangeId ? (
-            <p className="text-lg font-semibold text-slate-900">
-              {editingExchangeName}
-            </p>
+            <p className="text-lg font-semibold text-slate-900">{editingExchangeName}</p>
           ) : (
             <select
               id="exchangeId"
@@ -413,13 +388,12 @@ export default function ExchangeApiForm({
                 className={inputClassName}
               />
               <p className="text-xs text-slate-500">
-                <strong>{DEFAULT_PROXY_URL}</strong> is the bundled local CORS
-                proxy. Start it with <code>pnpm cors-server</code>.
+                <strong>{DEFAULT_PROXY_URL}</strong> is the bundled local CORS proxy. Start it with{" "}
+                <code>pnpm cors-server</code>.
               </p>
               <p className="text-xs text-red-600">
-                WARNING: using proxy server of any third party may pose a safety
-                risk as proxy provider may have access to all your requests
-                content
+                WARNING: using proxy server of any third party may pose a safety risk as proxy
+                provider may have access to all your requests content
               </p>
             </div>
           )}
@@ -432,8 +406,8 @@ export default function ExchangeApiForm({
             </p>
             {formData.useProxy || proxyRequired ? null : (
               <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                TIP: If you receive an error repatedly, try enabling and setting
-                up a proxy server to avoid issues with{" "}
+                TIP: If you receive an error repatedly, try enabling and setting up a proxy server
+                to avoid issues with{" "}
                 <a
                   href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS"
                   target="_blank"
@@ -470,19 +444,11 @@ export default function ExchangeApiForm({
           >
             save
           </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className={secondaryButtonClassName}
-          >
+          <button type="button" onClick={onCancel} className={secondaryButtonClassName}>
             cancel
           </button>
           {editExchangeId && (
-            <button
-              type="button"
-              onClick={handleDelete}
-              className={textButtonClassName}
-            >
+            <button type="button" onClick={handleDelete} className={textButtonClassName}>
               delete
             </button>
           )}

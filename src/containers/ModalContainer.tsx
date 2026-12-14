@@ -1,11 +1,5 @@
-"use client";
-
 import { useCallback } from "react";
-import {
-  closeModal,
-  modalPropsSelector,
-  modalTypeSelector,
-} from "@/store/modules/modals";
+import { closeModal, modalPropsSelector, modalTypeSelector } from "@/store/modules/modals";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { MODAL_TYPES } from "@/lib/constants";
 import ResetAppModal from "@/containers/modals/ResetAppModal";
@@ -20,13 +14,9 @@ function getModalProps(rawProps: unknown): Record<string, unknown> {
   return {};
 }
 
-function getOnSubmit(
-  props: Record<string, unknown>,
-): (() => void | Promise<void>) | undefined {
+function getOnSubmit(props: Record<string, unknown>): (() => void | Promise<void>) | undefined {
   const candidate = props.onSubmit;
-  return typeof candidate === "function"
-    ? (candidate as () => void | Promise<void>)
-    : undefined;
+  return typeof candidate === "function" ? (candidate as () => void | Promise<void>) : undefined;
 }
 
 /**
@@ -54,9 +44,7 @@ export default function ModalContainer() {
       return <SettingsModal closeModal={handleClose} />;
     case MODAL_TYPES.DELETE_EXCHANGE_API: {
       const exchangeName =
-        typeof modalProps.exchangeName === "string"
-          ? modalProps.exchangeName
-          : "";
+        typeof modalProps.exchangeName === "string" ? modalProps.exchangeName : "";
       return (
         <DeleteExchangeApiModal
           closeModal={handleClose}
@@ -67,10 +55,7 @@ export default function ModalContainer() {
     }
     case MODAL_TYPES.IMPORT_SETTINGS_MODAL:
       return (
-        <ImportSettingsConfirmModal
-          closeModal={handleClose}
-          onSubmit={getOnSubmit(modalProps)}
-        />
+        <ImportSettingsConfirmModal closeModal={handleClose} onSubmit={getOnSubmit(modalProps)} />
       );
     default:
       return null;

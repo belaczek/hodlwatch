@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@tanstack/react-router";
 import { APP_NAME } from "@/lib/constants";
 import { appStateSelector, setAppInitialized } from "@/store/modules/core";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -9,15 +7,15 @@ import Spinner from "@/components/Spinner";
 
 export default function IntroPage() {
   const dispatch = useAppDispatch();
-  const router = useRouter();
+  const navigate = useNavigate();
   const appIsInitialized = useAppSelector(appStateSelector);
   const [btnIsLoading, setBtnIsLoading] = useState(false);
 
   useEffect(() => {
     if (appIsInitialized) {
-      router.replace("/app");
+      void navigate({ to: "/app", replace: true });
     }
-  }, [appIsInitialized, router]);
+  }, [appIsInitialized, navigate]);
 
   const handleLoadApp = () => {
     if (btnIsLoading) {
@@ -70,9 +68,7 @@ export default function IntroPage() {
         </div>
       </main>
       <footer className="px-4 pb-8 text-center text-sm text-slate-500 sm:px-6">
-        <p>
-          {APP_NAME} uses browsers local storage to ensure its functionality
-        </p>
+        <p>{APP_NAME} uses browsers local storage to ensure its functionality</p>
       </footer>
     </div>
   );

@@ -34,11 +34,7 @@ const isPrimitive = (value: unknown): value is Primitive =>
 const hasOwn = (object: object, key: string): boolean =>
   Object.prototype.hasOwnProperty.call(object, key);
 
-const setSafeProperty = (
-  target: Record<string, unknown>,
-  key: string,
-  value: unknown,
-): void => {
+const setSafeProperty = (target: Record<string, unknown>, key: string, value: unknown): void => {
   if (FORBIDDEN_KEYS.has(key)) {
     return;
   }
@@ -50,9 +46,7 @@ const setSafeProperty = (
   });
 };
 
-const sanitizeCredential = (
-  value: unknown,
-): Record<string, Primitive> | null => {
+const sanitizeCredential = (value: unknown): Record<string, Primitive> | null => {
   if (!isPlainObject(value)) {
     return null;
   }
@@ -76,9 +70,7 @@ const sanitizeCredential = (
   return sanitized;
 };
 
-const sanitizeCredentialMap = (
-  input: Record<string, unknown>,
-): Record<string, unknown> => {
+const sanitizeCredentialMap = (input: Record<string, unknown>): Record<string, unknown> => {
   const sanitized: Record<string, unknown> = {};
   for (const key of Object.keys(input)) {
     if (FORBIDDEN_KEYS.has(key)) {
@@ -93,18 +85,12 @@ const sanitizeCredentialMap = (
   return sanitized;
 };
 
-const sanitizeApiKeys = (
-  apiKeys: Record<string, unknown>,
-): Record<string, unknown> => {
+const sanitizeApiKeys = (apiKeys: Record<string, unknown>): Record<string, unknown> => {
   // Legacy persisted apiKeys state: { useGlobalApiProxy, globalProxyUrl, data: { [exchangeId]: credentials } }
   if (isPlainObject(apiKeys.data)) {
     const sanitized: Record<string, unknown> = {};
     if (typeof apiKeys.useGlobalApiProxy === "boolean") {
-      setSafeProperty(
-        sanitized,
-        "useGlobalApiProxy",
-        apiKeys.useGlobalApiProxy,
-      );
+      setSafeProperty(sanitized, "useGlobalApiProxy", apiKeys.useGlobalApiProxy);
     }
     const globalProxyUrl = sanitizeProxyUrl(apiKeys.globalProxyUrl);
     if (globalProxyUrl) {
@@ -175,10 +161,7 @@ export const clearStorage = (): void => {
 /**
  * Check if a string is valid to import as a state
  */
-export const isStringValidExport = async (
-  value: string,
-  passphrase = "",
-): Promise<boolean> => {
+export const isStringValidExport = async (value: string, passphrase = ""): Promise<boolean> => {
   try {
     const decrypted = await decrypt(value, passphrase);
     return isValidExportShape(decrypted);
@@ -190,10 +173,7 @@ export const isStringValidExport = async (
 /**
  * Import state into localStorage
  */
-export const importStoreData = async (
-  value: string,
-  passphrase = "",
-): Promise<boolean> => {
+export const importStoreData = async (value: string, passphrase = ""): Promise<boolean> => {
   try {
     const decrypted = await decrypt(value, passphrase);
     if (!isValidExportShape(decrypted)) {
@@ -216,10 +196,7 @@ export const importStoreData = async (
  */
 export const exportStoreData = async (passphrase = ""): Promise<string> => {
   const stored = loadState();
-  const apiKeys =
-    isPlainObject(stored) && isPlainObject(stored.apiKeys)
-      ? stored.apiKeys
-      : {};
+  const apiKeys = isPlainObject(stored) && isPlainObject(stored.apiKeys) ? stored.apiKeys : {};
   return encrypt({ apiKeys }, passphrase);
 };
 

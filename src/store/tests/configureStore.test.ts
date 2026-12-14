@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import {
   DEFAULT_PROXY_URL,
   DEFAULT_QUOTE_SYMBOL,
@@ -182,12 +182,8 @@ describe("persisted state migration", () => {
     const state = migratePersistedState(malicious);
 
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
-    expect(
-      Object.prototype.hasOwnProperty.call(state.portfolio, "__proto__"),
-    ).toBe(false);
-    expect(
-      Object.prototype.hasOwnProperty.call(state.portfolio, "constructor"),
-    ).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(state.portfolio, "__proto__")).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(state.portfolio, "constructor")).toBe(false);
     expect(state.portfolio).toEqual({
       coinmate: {
         loading: false,

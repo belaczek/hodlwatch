@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { Provider } from "react-redux";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import ExchangeApiForm, {
   defaultErrorMessage,
   invalidProxyMessage,
@@ -67,9 +67,7 @@ const makeTestStore = () =>
     },
   });
 
-const renderForm = (
-  props: Partial<ComponentProps<typeof ExchangeApiForm>> = {},
-) => {
+const renderForm = (props: Partial<ComponentProps<typeof ExchangeApiForm>> = {}) => {
   const store = makeTestStore();
   const onCancel = vi.fn();
   const onSuccess = vi.fn();
@@ -136,16 +134,13 @@ describe("ExchangeApiForm", () => {
     await user.click(screen.getByRole("button", { name: "save" }));
 
     await waitFor(() => {
-      expect(serviceMock.testExchangeConnection).toHaveBeenCalledWith(
-        "binance",
-        {
-          apiKey: "pub",
-          secret: "sec",
-          uid: "myuid",
-          password: "pw",
-          proxy: "https://proxy.example.com/",
-        },
-      );
+      expect(serviceMock.testExchangeConnection).toHaveBeenCalledWith("binance", {
+        apiKey: "pub",
+        secret: "sec",
+        uid: "myuid",
+        password: "pw",
+        proxy: "https://proxy.example.com/",
+      });
     });
     expect(saveApiCredentials).toHaveBeenCalledWith({
       exchangeId: "binance",
@@ -166,9 +161,7 @@ describe("ExchangeApiForm", () => {
     await user.click(screen.getByRole("button", { name: "save" }));
 
     expect(await screen.findByText(defaultErrorMessage)).toBeInTheDocument();
-    expect(
-      screen.getByText(/TIP: If you receive an error repatedly/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/TIP: If you receive an error repatedly/)).toBeInTheDocument();
     expect(saveApiCredentials).not.toHaveBeenCalled();
   });
 
@@ -178,19 +171,13 @@ describe("ExchangeApiForm", () => {
     renderForm();
 
     const select = screen.getByRole("combobox");
-    expect(
-      screen.getByRole("option", { name: "select exchange" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "select exchange" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Kraken" })).toBeInTheDocument();
-    expect(
-      screen.queryByRole("option", { name: "Binance" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Binance" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "delete" })).toBeNull();
 
     await user.selectOptions(select, "kraken");
-    expect(serviceMock.getExchangeRequiredCredentialsList).toHaveBeenCalledWith(
-      "kraken",
-    );
+    expect(serviceMock.getExchangeRequiredCredentialsList).toHaveBeenCalledWith("kraken");
     expect(
       await screen.findByText(/This exchange API might require enabling proxy/),
     ).toBeInTheDocument();
@@ -202,14 +189,8 @@ describe("ExchangeApiForm", () => {
 
     await user.click(screen.getByRole("button", { name: "cancel" }));
     expect(onCancel).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "save" })).toHaveAttribute(
-      "type",
-      "submit",
-    );
-    expect(screen.getByRole("button", { name: "cancel" })).toHaveAttribute(
-      "type",
-      "button",
-    );
+    expect(screen.getByRole("button", { name: "save" })).toHaveAttribute("type", "submit");
+    expect(screen.getByRole("button", { name: "cancel" })).toHaveAttribute("type", "button");
 
     await user.click(screen.getByRole("button", { name: "delete" }));
     expect(store.getState().modals.modalType).toBe("DELETE_EXCHANGE_API");

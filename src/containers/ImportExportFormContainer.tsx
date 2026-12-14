@@ -1,12 +1,6 @@
-"use client";
-
 import { useState, type ChangeEvent, type FocusEvent } from "react";
 import { toast } from "sonner";
-import {
-  exportStoreData,
-  importStoreData,
-  isStringValidExport,
-} from "@/lib/localStorage";
+import { exportStoreData, importStoreData, isStringValidExport } from "@/lib/localStorage";
 import { openModal } from "@/store/modules/modals";
 import { useAppDispatch } from "@/store/hooks";
 import { MODAL_TYPES } from "@/lib/constants";
@@ -38,18 +32,14 @@ export default function ImportExportFormContainer() {
     }
   };
 
-  const handleImportPassphraseChange = (
-    event: ChangeEvent<HTMLInputElement>,
-  ) => {
+  const handleImportPassphraseChange = (event: ChangeEvent<HTMLInputElement>) => {
     setImportPassphrase(event.target.value);
     if (importError) {
       setImportError(null);
     }
   };
 
-  const handleExportPassphraseChange = (
-    event: ChangeEvent<HTMLInputElement>,
-  ) => {
+  const handleExportPassphraseChange = (event: ChangeEvent<HTMLInputElement>) => {
     setExportPassphrase(event.target.value);
     setExportString("");
     setExportError(null);
@@ -142,11 +132,7 @@ export default function ImportExportFormContainer() {
           }`}
         />
         {importError && (
-          <p
-            id="import-string-error"
-            role="alert"
-            className={errorHelpClassName}
-          >
+          <p id="import-string-error" role="alert" className={errorHelpClassName}>
             {importError}
           </p>
         )}
@@ -199,9 +185,8 @@ export default function ImportExportFormContainer() {
             className={inputClassName}
           />
           <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-            Exports are encrypted locally. Set a passphrase to protect the
-            exported string; without one, anyone who has the string can decrypt
-            it.
+            Exports are encrypted locally. Set a passphrase to protect the exported string; without
+            one, anyone who has the string can decrypt it.
           </p>
         </div>
         <div className="mt-2.5">
@@ -225,8 +210,7 @@ export default function ImportExportFormContainer() {
         {exportString.length > 0 && (
           <div className="mt-3 space-y-1.5">
             <p className="text-xs leading-relaxed text-slate-500">
-              Use the following string to import your api keys into another app
-              instance
+              Use the following string to import your api keys into another app instance
             </p>
             <textarea
               readOnly

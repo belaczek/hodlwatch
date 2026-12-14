@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { DEFAULT_QUOTE_SYMBOL } from "@/lib/constants";
 import type { CoreState } from "@/lib/types";
 import { makeStore } from "@/store/configureStore";

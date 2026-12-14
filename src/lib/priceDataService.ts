@@ -94,10 +94,7 @@ const serializeQuery = (params: readonly QueryParam[]): string =>
     })
     .join("&");
 
-const makePriceApiUrl = (
-  path: string,
-  params: readonly QueryParam[],
-): string => {
+const makePriceApiUrl = (path: string, params: readonly QueryParam[]): string => {
   // By the request of cryptocompare as a data provider, we include app name in the request
   const query = serializeQuery([...params, ["extraParam", APP_NAME]]);
   return `${PRICE_DATA_BASE_URL}${path}?${query}`;
@@ -105,10 +102,7 @@ const makePriceApiUrl = (
 
 const getApiError = (payload: unknown): string | null => {
   if (!isRecord(payload)) return null;
-  if (
-    typeof payload.Response === "string" &&
-    payload.Response.toLowerCase() === "error"
-  ) {
+  if (typeof payload.Response === "string" && payload.Response.toLowerCase() === "error") {
     return typeof payload.Message === "string" && payload.Message.length > 0
       ? payload.Message
       : "CryptoCompare API error";
@@ -128,9 +122,7 @@ const fetchJson = async (url: string): Promise<unknown> => {
     });
 
     if (!response.ok) {
-      throw new Error(
-        `Price data request failed with HTTP status ${response.status}`,
-      );
+      throw new Error(`Price data request failed with HTTP status ${response.status}`);
     }
 
     let payload: unknown;
@@ -151,9 +143,7 @@ const fetchJson = async (url: string): Promise<unknown> => {
   }
 };
 
-const parseHistoDataTimestamp = (
-  value: Record<string, unknown>,
-): HistoPricePoint => {
+const parseHistoDataTimestamp = (value: Record<string, unknown>): HistoPricePoint => {
   const rawTime = value.time;
   const numericTime = typeof rawTime === "number" ? rawTime : Number(rawTime);
   if (!Number.isFinite(numericTime)) {
@@ -171,12 +161,8 @@ const parseHistoDataTimestamp = (
  *
  * Example result object: {Data: [{close:123}, ...]}
  */
-const parseHistoDataResult = (
-  payload: unknown,
-  baseSymbol: string,
-): HistoData => {
-  const data =
-    isRecord(payload) && Array.isArray(payload.Data) ? payload.Data : [];
+const parseHistoDataResult = (payload: unknown, baseSymbol: string): HistoData => {
+  const data = isRecord(payload) && Array.isArray(payload.Data) ? payload.Data : [];
 
   const points = data.filter(isRecord).map(parseHistoDataTimestamp);
 
@@ -190,10 +176,7 @@ const parseHistoDataResult = (
  *
  * Example result object: {BTC:{USD:2345}, XMR:{USD:45656}, ...}
  */
-const parseCurrentPriceResult = (
-  payload: unknown,
-  quoteSymbol: string,
-): CurrentPriceData => {
+const parseCurrentPriceResult = (payload: unknown, quoteSymbol: string): CurrentPriceData => {
   if (!isRecord(payload)) {
     throw new Error("Invalid current price response");
   }
@@ -210,9 +193,7 @@ const parseCurrentPriceResult = (
   return Object.fromEntries(entries);
 };
 
-const normalizeBaseSymbols = (
-  baseSymbols: string | readonly string[] | undefined,
-): string[] => {
+const normalizeBaseSymbols = (baseSymbols: string | readonly string[] | undefined): string[] => {
   const symbols: string[] = [];
 
   const collect = (value: unknown): void => {
@@ -227,8 +208,7 @@ const normalizeBaseSymbols = (
   return symbols;
 };
 
-const dedupeSymbols = (symbols: readonly string[]): string[] =>
-  Array.from(new Set(symbols));
+const dedupeSymbols = (symbols: readonly string[]): string[] => Array.from(new Set(symbols));
 
 const getHistoDataForSymbol =
   (urlPath: string, quoteSymbol: string, limit: number) =>
@@ -267,11 +247,7 @@ export const fetchOHLCV = async ({
   if (symbols.length === 0) return {};
 
   const { urlPath, limit } = timeFrames[timeframe] ?? timeFrames[TF_1M];
-  const fetchForSymbol = getHistoDataForSymbol(
-    urlPath,
-    effectiveQuoteSymbol,
-    limit,
-  );
+  const fetchForSymbol = getHistoDataForSymbol(urlPath, effectiveQuoteSymbol, limit);
 
   const results = await Promise.all(symbols.map(fetchForSymbol));
   const entries: [string, HistoPricePoint[]][] = [];

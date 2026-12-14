@@ -7,14 +7,8 @@ import {
 } from "@/store/modules/apiKeys";
 import { setQuoteCurrency } from "@/store/modules/core";
 import { initExchangesList } from "@/store/modules/exchanges";
-import {
-  fetchAllPortfolioData,
-  fetchPortfolioData,
-} from "@/store/modules/portfolio";
-import {
-  fetchCurrentPriceData,
-  fetchHistoData,
-} from "@/store/modules/priceData";
+import { fetchAllPortfolioData, fetchPortfolioData } from "@/store/modules/portfolio";
+import { fetchCurrentPriceData, fetchHistoData } from "@/store/modules/priceData";
 import type { AppThunk } from "@/store/thunk";
 
 /**
@@ -25,28 +19,21 @@ import type { AppThunk } from "@/store/thunk";
 /**
  * Initialize all app data.
  */
-export const fetchInitData =
-  (): AppThunk<Promise<void>> => async (dispatch, getState) => {
-    const hasConfiguredExchanges =
-      Object.keys(apiKeysSelector(getState())).length > 0;
-    if (hasConfiguredExchanges) {
-      await Promise.all([
-        dispatch(initExchangesList()),
-        dispatch(fetchAllPortfolioData()),
-      ]);
-    }
-    await dispatch(fetchCurrentPriceData());
-    await dispatch(fetchHistoData());
-  };
+export const fetchInitData = (): AppThunk<Promise<void>> => async (dispatch, getState) => {
+  const hasConfiguredExchanges = Object.keys(apiKeysSelector(getState())).length > 0;
+  if (hasConfiguredExchanges) {
+    await Promise.all([dispatch(initExchangesList()), dispatch(fetchAllPortfolioData())]);
+  }
+  await dispatch(fetchCurrentPriceData());
+  await dispatch(fetchHistoData());
+};
 
 /**
  * Save credentials into store and fetch portfolio data.
  * Only dispatch this action after testing validity of the credentials.
  */
 export const saveApiCredentials =
-  (
-    creds: Partial<ApiCredentials> | null | undefined,
-  ): AppThunk<Promise<void>> =>
+  (creds: Partial<ApiCredentials> | null | undefined): AppThunk<Promise<void>> =>
   async (dispatch) => {
     if (!creds || Object.keys(creds).length === 0) {
       return;

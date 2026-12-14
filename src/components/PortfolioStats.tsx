@@ -40,8 +40,7 @@ export default function PortfolioStats({
   portfolioPerformance,
   tfLongName: tfLongNameProp,
 }: PortfolioStatsProps) {
-  const tfLongName =
-    tfLongNameProp ?? TIME_FRAMES[activeTimeFrame]?.longName ?? "";
+  const tfLongName = tfLongNameProp ?? TIME_FRAMES[activeTimeFrame]?.longName ?? "";
   const performanceAbs = portfolioPerformance?.absolute ?? 0;
   const performancePerc = portfolioPerformance?.relative;
   const roundedMarketValue = roundValue(marketValue ?? 0);
@@ -53,12 +52,8 @@ export default function PortfolioStats({
     <div className="flex flex-wrap items-start justify-around gap-6 rounded-xl border border-slate-200 bg-white px-4 py-5 text-center shadow-sm sm:gap-8 sm:px-6">
       {symbolFilter || exchangeFilterName ? (
         <div>
-          <h2 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-            Detail
-          </h2>
-          <p className="mt-1 text-xl font-semibold text-slate-900 sm:text-2xl">
-            {detailText}
-          </p>
+          <h2 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Detail</h2>
+          <p className="mt-1 text-xl font-semibold text-slate-900 sm:text-2xl">{detailText}</p>
         </div>
       ) : null}
 
@@ -91,10 +86,8 @@ export default function PortfolioStats({
             performanceAbs >= 0 ? "text-emerald-700" : "text-red-700"
           }`}
         >
-          {performancePerc ? (
-            <PerformanceValue value={performancePerc} />
-          ) : null}{" "}
-          (<PerformanceValue value={performanceAbs} symbol={quoteSymbol} />)
+          {performancePerc ? <PerformanceValue value={performancePerc} /> : null} (
+          <PerformanceValue value={performanceAbs} symbol={quoteSymbol} />)
         </p>
       </div>
     </div>

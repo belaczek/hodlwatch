@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 import { EventEmitter } from "node:events";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
@@ -54,21 +54,15 @@ type ProxyOptions = {
 
 const parseTargetUrl = corsProxy.parseTargetUrl as ParseTarget;
 const isBlockedIp = corsProxy.isBlockedIp as (ip: string) => boolean;
-const isBlockedHostname = corsProxy.isBlockedHostname as (
-  hostname: string,
-) => boolean;
+const isBlockedHostname = corsProxy.isBlockedHostname as (hostname: string) => boolean;
 const filterRequestHeaders = corsProxy.filterRequestHeaders as (
   headers: Record<string, string | string[] | undefined>,
 ) => Record<string, string | string[]>;
 const filterResponseHeaders = corsProxy.filterResponseHeaders as (
   headers: Record<string, string | string[] | undefined>,
 ) => Record<string, string | string[]>;
-const parseAllowedOrigins = corsProxy.parseAllowedOrigins as (
-  value: unknown,
-) => string[];
-const createProxyServer = corsProxy.createProxyServer as (
-  options?: ProxyOptions,
-) => http.Server;
+const parseAllowedOrigins = corsProxy.parseAllowedOrigins as (value: unknown) => string[];
+const createProxyServer = corsProxy.createProxyServer as (options?: ProxyOptions) => http.Server;
 const ProxyError = corsProxy.ProxyError as new (
   statusCode: number,
   code: string,
@@ -84,9 +78,7 @@ function expectProxyError(fn: () => unknown, code: string, statusCode: number) {
   }
   expect(thrown).toBeInstanceOf(ProxyError);
   expect((thrown as InstanceType<typeof ProxyError>).code).toBe(code);
-  expect((thrown as InstanceType<typeof ProxyError>).statusCode).toBe(
-    statusCode,
-  );
+  expect((thrown as InstanceType<typeof ProxyError>).statusCode).toBe(statusCode);
 }
 
 type FakeResponse = {
@@ -114,11 +106,7 @@ function createFakeTransport(response: FakeResponse) {
     req.end = (body?: Buffer | string) => {
       req.ended = true;
       bodies.push(
-        body === undefined
-          ? undefined
-          : Buffer.isBuffer(body)
-            ? body.toString("utf8")
-            : body,
+        body === undefined ? undefined : Buffer.isBuffer(body) ? body.toString("utf8") : body,
       );
       if (response.neverRespond) return;
       queueMicrotask(() => {
@@ -212,9 +200,7 @@ function requestProxy(
 
 describe("parseTargetUrl", () => {
   it("parses a raw absolute target URL after the leading slash", () => {
-    const target = parseTargetUrl(
-      "/https://api.example.com/path?x=1&y=two%20words",
-    );
+    const target = parseTargetUrl("/https://api.example.com/path?x=1&y=two%20words");
     expect(target.protocol).toBe("https:");
     expect(target.hostname).toBe("api.example.com");
     expect(target.pathname).toBe("/path");
@@ -223,9 +209,7 @@ describe("parseTargetUrl", () => {
   });
 
   it("parses a URI-encoded absolute target URL", () => {
-    const target = parseTargetUrl(
-      "/https%3A%2F%2Fapi.example.com%2Fpath%3Fx%3D1%26y%3Dtwo",
-    );
+    const target = parseTargetUrl("/https%3A%2F%2Fapi.example.com%2Fpath%3Fx%3D1%26y%3Dtwo");
     expect(target.href).toBe("https://api.example.com/path?x=1&y=two");
   });
 
@@ -276,11 +260,7 @@ describe("parseTargetUrl", () => {
       "/https://@api.example.com/",
       "/https%3A%2F%2Fuser%3Apass%40api.example.com%2F",
     ]) {
-      expectProxyError(
-        () => parseTargetUrl(value),
-        "credentials_not_allowed",
-        400,
-      );
+      expectProxyError(() => parseTargetUrl(value), "credentials_not_allowed", 400);
     }
   });
 
@@ -372,11 +352,7 @@ describe("isBlockedIp", () => {
   });
 
   it("allows public IPv6 addresses", () => {
-    for (const address of [
-      "2606:4700:4700::1111",
-      "2001:4860:4860::8888",
-      "::ffff:8.8.8.8",
-    ]) {
+    for (const address of ["2606:4700:4700::1111", "2001:4860:4860::8888", "::ffff:8.8.8.8"]) {
       expect(isBlockedIp(address), address).toBe(false);
     }
   });
@@ -458,11 +434,10 @@ describe("parseAllowedOrigins", () => {
   });
 
   it("parses comma-separated origins and normalizes them", () => {
-    expect(
-      parseAllowedOrigins(
-        "https://hodl.watch/, http://localhost:3000, not a url",
-      ),
-    ).toEqual(["https://hodl.watch", "http://localhost:3000"]);
+    expect(parseAllowedOrigins("https://hodl.watch/, http://localhost:3000, not a url")).toEqual([
+      "https://hodl.watch",
+      "http://localhost:3000",
+    ]);
   });
 });
 
@@ -480,15 +455,9 @@ describe("cors proxy server", () => {
     });
     expect(response.status).toBe(204);
     expect(response.body).toBe("");
-    expect(response.headers["access-control-allow-origin"]).toBe(
-      "http://localhost:3000",
-    );
-    expect(response.headers["access-control-allow-methods"]).toBe(
-      "GET, POST, OPTIONS",
-    );
-    expect(response.headers["access-control-allow-headers"]).toBe(
-      "content-type, x-mbx-apikey",
-    );
+    expect(response.headers["access-control-allow-origin"]).toBe("http://localhost:3000");
+    expect(response.headers["access-control-allow-methods"]).toBe("GET, POST, OPTIONS");
+    expect(response.headers["access-control-allow-headers"]).toBe("content-type, x-mbx-apikey");
     expect(response.headers["access-control-max-age"]).toBe("600");
     expect(response.headers["cache-control"]).toBe("no-store");
     expect(response.headers["x-content-type-options"]).toBe("nosniff");
@@ -616,9 +585,7 @@ describe("cors proxy server", () => {
     expect(response.body).toBe('{"ok":true}');
     expect(response.headers["content-type"]).toBe("application/json");
     expect(response.headers["x-upstream"]).toBe("yes");
-    expect(response.headers["access-control-allow-origin"]).toBe(
-      "https://hodl.watch",
-    );
+    expect(response.headers["access-control-allow-origin"]).toBe("https://hodl.watch");
     expect(response.headers["cache-control"]).toBe("no-store");
     expect(response.headers["x-content-type-options"]).toBe("nosniff");
     expect(response.headers["set-cookie"]).toBeUndefined();
@@ -650,9 +617,7 @@ describe("cors proxy server", () => {
     sent.lookup("api.example.com", { all: true }, (...args: unknown[]) => {
       allResults.push(args);
     });
-    expect(allResults).toEqual([
-      [null, [{ address: "93.184.216.34", family: 4 }]],
-    ]);
+    expect(allResults).toEqual([[null, [{ address: "93.184.216.34", family: 4 }]]]);
 
     const singleResults: unknown[] = [];
     sent.lookup("api.example.com", {}, (...args: unknown[]) => {

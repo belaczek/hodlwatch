@@ -1,56 +1,16 @@
-import { access, readdir, readFile, writeFile } from "node:fs/promises";
+import { access, copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 
-const OUT_DIR = path.resolve("out");
-const CSP_META_PATTERN = /<meta\s+http-equiv="Content-Security-Policy"[^>]*>/i;
+const DIST_DIR = path.resolve("dist");
+const indexFile = path.join(DIST_DIR, "index.html");
 
-async function collectHtmlFiles(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
-  const files = [];
-  for (const entry of entries) {
-    const fullPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...(await collectHtmlFiles(fullPath)));
-    } else if (entry.isFile() && entry.name.endsWith(".html")) {
-      files.push(fullPath);
-    }
-  }
-  return files;
-}
+// GitHub Pages serves directory index files for nested routes. Copy the SPA
+// shell for `/app` and as the 404 fallback so deep links work on static hosting.
+await mkdir(path.join(DIST_DIR, "app"), { recursive: true });
+await copyFile(indexFile, path.join(DIST_DIR, "app", "index.html"));
+await copyFile(indexFile, path.join(DIST_DIR, "404.html"));
 
-async function run() {
-  const htmlFiles = await collectHtmlFiles(OUT_DIR);
-  let updated = 0;
+await access(path.join(DIST_DIR, ".nojekyll"));
+await access(path.join(DIST_DIR, "CNAME"));
 
-  for (const file of htmlFiles) {
-    const original = await readFile(file, "utf8");
-    const match = original.match(CSP_META_PATTERN);
-    if (!match) continue;
-
-    const meta = match[0];
-    const withoutMeta = original.replace(CSP_META_PATTERN, "");
-    const headIndex = withoutMeta.search(/<head(\s[^>]*)?>/i);
-    if (headIndex === -1) continue;
-
-    const openTagMatch = withoutMeta
-      .slice(headIndex)
-      .match(/^<head(\s[^>]*)?>/i);
-    if (!openTagMatch) continue;
-
-    const insertAt = headIndex + openTagMatch[0].length;
-    const withMetaFirst =
-      withoutMeta.slice(0, insertAt) + meta + withoutMeta.slice(insertAt);
-
-    if (withMetaFirst !== original) {
-      await writeFile(file, withMetaFirst);
-      updated += 1;
-    }
-  }
-
-  await access(path.join(OUT_DIR, ".nojekyll"));
-  await access(path.join(OUT_DIR, "CNAME"));
-
-  console.log(`Post-build CSP placement updated ${updated} HTML file(s).`);
-}
-
-await run();
+console.log("Post-build SPA routes and deployment files ready.");

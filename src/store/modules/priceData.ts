@@ -2,21 +2,14 @@ import { createAction, createSlice } from "@reduxjs/toolkit";
 import { toast } from "sonner";
 import { TIME_FRAMES, type TimeFrameId } from "@/lib/constants";
 import { fetchCurrentPrice, fetchOHLCV } from "@/lib/priceDataService";
-import type {
-  CurrentPriceData,
-  HistoData,
-  PriceDataState,
-  RootState,
-} from "@/lib/types";
+import type { CurrentPriceData, HistoData, PriceDataState, RootState } from "@/lib/types";
 import { quoteSymbolSelector } from "@/store/modules/core";
 import { portfolioSymbolsSelector } from "@/store/modules/portfolio";
 import { initialPriceDataState } from "@/store/defaults";
 import type { AppThunk } from "@/store/thunk";
 
 const histoPriceDataLoading = createAction("HISTO_PRICE_DATA_LOADING");
-const histoPriceDataSuccess = createAction<HistoData | undefined>(
-  "HISTO_PRICE_DATA_SUCCESS",
-);
+const histoPriceDataSuccess = createAction<HistoData | undefined>("HISTO_PRICE_DATA_SUCCESS");
 const histoPriceDataFailure = createAction<unknown>("HISTO_PRICE_DATA_FAILURE");
 const priceDataSetTimeframe = createAction<unknown>("PRICE_DATA_SET_TIMEFRAME");
 
@@ -24,13 +17,10 @@ const currentPriceDataLoading = createAction("CURRENT_PRICE_DATA_LOADING");
 const currentPriceDataSuccess = createAction<CurrentPriceData | undefined>(
   "CURRENT_PRICE_DATA_SUCCESS",
 );
-const currentPriceDataFailure = createAction<unknown>(
-  "CURRENT_PRICE_DATA_FAILURE",
-);
+const currentPriceDataFailure = createAction<unknown>("CURRENT_PRICE_DATA_FAILURE");
 
 const isTimeFrameId = (value: unknown): value is TimeFrameId =>
-  typeof value === "string" &&
-  Object.prototype.hasOwnProperty.call(TIME_FRAMES, value);
+  typeof value === "string" && Object.prototype.hasOwnProperty.call(TIME_FRAMES, value);
 
 const priceDataSlice = createSlice({
   name: "priceData",
@@ -85,48 +75,44 @@ const notifyError = (message: string): void => {
   toast.error(message);
 };
 
-export const fetchHistoData =
-  (): AppThunk<Promise<void>> => async (dispatch, getState) => {
-    dispatch(histoPriceDataLoading());
+export const fetchHistoData = (): AppThunk<Promise<void>> => async (dispatch, getState) => {
+  dispatch(histoPriceDataLoading());
 
-    const state = getState();
-    const params = {
-      timeframe: state.priceData.timeframe,
-      quoteSymbol: quoteSymbolSelector(state),
-    };
-
-    try {
-      const symbols = portfolioSymbolsSelector()(state);
-      const baseSymbols = Object.keys(symbols);
-      const data = await fetchOHLCV({ ...params, baseSymbols });
-
-      dispatch(histoPriceDataSuccess(data));
-    } catch (error) {
-      notifyError("Failed to fetch chart data. Check console for more details");
-      dispatch(histoPriceDataFailure(error));
-    }
+  const state = getState();
+  const params = {
+    timeframe: state.priceData.timeframe,
+    quoteSymbol: quoteSymbolSelector(state),
   };
 
-export const fetchCurrentPriceData =
-  (): AppThunk<Promise<void>> => async (dispatch, getState) => {
-    dispatch(currentPriceDataLoading());
+  try {
+    const symbols = portfolioSymbolsSelector()(state);
+    const baseSymbols = Object.keys(symbols);
+    const data = await fetchOHLCV({ ...params, baseSymbols });
 
-    const state = getState();
-    const quoteSymbol = quoteSymbolSelector(state);
+    dispatch(histoPriceDataSuccess(data));
+  } catch (error) {
+    notifyError("Failed to fetch chart data. Check console for more details");
+    dispatch(histoPriceDataFailure(error));
+  }
+};
 
-    try {
-      const symbols = portfolioSymbolsSelector()(state);
-      const baseSymbols = Object.keys(symbols);
-      const data = await fetchCurrentPrice({ quoteSymbol, baseSymbols });
+export const fetchCurrentPriceData = (): AppThunk<Promise<void>> => async (dispatch, getState) => {
+  dispatch(currentPriceDataLoading());
 
-      dispatch(currentPriceDataSuccess(data));
-    } catch (error) {
-      notifyError(
-        "Failed to fetch current price data. Check console for more details",
-      );
-      dispatch(currentPriceDataFailure(error));
-    }
-  };
+  const state = getState();
+  const quoteSymbol = quoteSymbolSelector(state);
+
+  try {
+    const symbols = portfolioSymbolsSelector()(state);
+    const baseSymbols = Object.keys(symbols);
+    const data = await fetchCurrentPrice({ quoteSymbol, baseSymbols });
+
+    dispatch(currentPriceDataSuccess(data));
+  } catch (error) {
+    notifyError("Failed to fetch current price data. Check console for more details");
+    dispatch(currentPriceDataFailure(error));
+  }
+};
 
 export const changeTimeFrame =
   (timeframe: string): AppThunk<Promise<void>> =>
@@ -136,9 +122,8 @@ export const changeTimeFrame =
     void dispatch(fetchHistoData());
   };
 
-export const histoDataStateSelector = (
-  state: Partial<Pick<RootState, "priceData">>,
-): HistoData => state.priceData?.histoData ?? {};
+export const histoDataStateSelector = (state: Partial<Pick<RootState, "priceData">>): HistoData =>
+  state.priceData?.histoData ?? {};
 
 export const currentPriceDataStateSelector = (
   state: Partial<Pick<RootState, "priceData">>,

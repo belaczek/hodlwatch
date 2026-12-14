@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import type { ModalType, RootState } from "@/lib/types";
 import reducer, {
   closeModal,
@@ -58,10 +58,7 @@ describe("modals actions", () => {
   });
 
   test("should open and close via action creators", () => {
-    let state = reducer(
-      initialState,
-      openModal("SETTINGS_MODAL", { exchangeName: "CoinMate" }),
-    );
+    let state = reducer(initialState, openModal("SETTINGS_MODAL", { exchangeName: "CoinMate" }));
     expect(state.modalType).toBe("SETTINGS_MODAL");
     expect(state.props).toEqual({ exchangeName: "CoinMate" });
 

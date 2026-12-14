@@ -7,12 +7,8 @@ import type { AppThunk } from "@/store/thunk";
 const DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const isSafeKey = (key: string): boolean => !DANGEROUS_KEYS.has(key);
 
-const setExchangeCredentialsAction = createAction<ApiCredentials>(
-  "SET_EXCHANGE_CREDENTIALS",
-);
-const deleteExchangeCredentialsAction = createAction<string>(
-  "DELETE_EXCHANGE_CREDENTIALS",
-);
+const setExchangeCredentialsAction = createAction<ApiCredentials>("SET_EXCHANGE_CREDENTIALS");
+const deleteExchangeCredentialsAction = createAction<string>("DELETE_EXCHANGE_CREDENTIALS");
 const toggleProxySettingsAction = createAction("TOGGLE_PROXY_SETTINGS");
 const setProxyUrlAction = createAction<string>("SET_PROXY_URL");
 
@@ -77,17 +73,12 @@ export const toggleProxySettings = toggleProxySettingsAction;
 
 export const setProxyUrl = setProxyUrlAction;
 
-export const proxySettingsSelector = (
-  state: Partial<Pick<RootState, "apiKeys">>,
-) => ({
+export const proxySettingsSelector = (state: Partial<Pick<RootState, "apiKeys">>) => ({
   useGlobalApiProxy: state.apiKeys?.useGlobalApiProxy ?? false,
-  globalProxyUrl:
-    state.apiKeys?.globalProxyUrl ?? initialApiKeysState.globalProxyUrl,
+  globalProxyUrl: state.apiKeys?.globalProxyUrl ?? initialApiKeysState.globalProxyUrl,
 });
 
-export const activeProxySelector = (
-  state: Partial<Pick<RootState, "apiKeys">>,
-): string | false => {
+export const activeProxySelector = (state: Partial<Pick<RootState, "apiKeys">>): string | false => {
   const { useGlobalApiProxy, globalProxyUrl } = proxySettingsSelector(state);
   return useGlobalApiProxy && globalProxyUrl;
 };

@@ -51,22 +51,16 @@ export async function mockExternalApis(page: Page) {
       limit: params.get("limit"),
     });
 
-    const tsyms = (params.get("tsyms") || params.get("tsym") || "USD")
-      .toUpperCase()
-      .split(",");
+    const tsyms = (params.get("tsyms") || params.get("tsym") || "USD").toUpperCase().split(",");
     const quoteRate = (quote: string) => QUOTE_RATES[quote] ?? 1;
 
     if (url.pathname.endsWith("/pricemulti")) {
-      const fsyms = (params.get("fsyms") || "BTC")
-        .toUpperCase()
-        .split(",")
-        .filter(Boolean);
+      const fsyms = (params.get("fsyms") || "BTC").toUpperCase().split(",").filter(Boolean);
       const payload: Record<string, Record<string, number>> = {};
       for (const symbol of fsyms) {
         payload[symbol] = {};
         for (const quote of tsyms) {
-          payload[symbol][quote] =
-            (BASE_PRICES[symbol] ?? 10) * quoteRate(quote);
+          payload[symbol][quote] = (BASE_PRICES[symbol] ?? 10) * quoteRate(quote);
         }
       }
       await route.fulfill({

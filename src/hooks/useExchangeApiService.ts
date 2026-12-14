@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import type { ExchangeInfo, RequiredCredentials } from "@/lib/types";
@@ -38,9 +36,7 @@ export interface ExchangeApiService {
     exchangeId: string,
     config?: ExchangeCredentialsInput,
   ) => ExchangeInstanceLike | false | null | undefined;
-  getExchangeRequiredCredentialsList: (
-    exchangeId: string,
-  ) => RequiredCredentials | undefined;
+  getExchangeRequiredCredentialsList: (exchangeId: string) => RequiredCredentials | undefined;
 }
 
 /**
@@ -55,9 +51,8 @@ export function useExchangeApiService(): ExchangeApiService | null {
 
     const loadService = async () => {
       try {
-        const { default: getExchangeApiService } =
-          await import("@/lib/exchangeApiService");
-        const instance = await getExchangeApiService();
+        const { default: getExchangeApiService } = await import("@/lib/exchangeApiService");
+        const instance = getExchangeApiService();
         if (!cancelled) {
           setService(instance as unknown as ExchangeApiService);
         }

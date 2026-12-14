@@ -99,11 +99,7 @@ export default function Navbar({
           } absolute inset-x-0 top-14 flex-col items-stretch gap-2 border-b border-slate-200 bg-white p-4 shadow-lg sm:static sm:flex sm:flex-row sm:items-center sm:justify-end sm:gap-2 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
         >
           {showBackButton && isActiveFilter && (
-            <button
-              type="button"
-              onClick={handleBackToAll}
-              className={secondaryButtonClassName}
-            >
+            <button type="button" onClick={handleBackToAll} className={secondaryButtonClassName}>
               back to all
             </button>
           )}

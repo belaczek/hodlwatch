@@ -14,14 +14,7 @@ export const TF_6M = "TF_6M";
 export const TF_1Y = "TF_1Y";
 export const TF_2Y = "TF_2Y";
 
-export const TIME_FRAME_IDS = [
-  TF_1D,
-  TF_1W,
-  TF_1M,
-  TF_6M,
-  TF_1Y,
-  TF_2Y,
-] as const;
+export const TIME_FRAME_IDS = [TF_1D, TF_1W, TF_1M, TF_6M, TF_1Y, TF_2Y] as const;
 
 export type TimeFrameId = (typeof TIME_FRAME_IDS)[number];
 

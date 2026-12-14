@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { DEFAULT_PROXY_URL } from "@/lib/constants";
 import type { ApiCredentials, RootState } from "@/lib/types";
 import { makeStore } from "@/store/configureStore";
@@ -104,12 +104,8 @@ describe("apiKeys actions", () => {
       },
     });
     storeWithPortfolio.dispatch(deleteExchangeCredentials("coinmate"));
-    expect(storeWithPortfolio.getState().apiKeys.data).not.toHaveProperty(
-      "coinmate",
-    );
-    expect(storeWithPortfolio.getState().portfolio).not.toHaveProperty(
-      "coinmate",
-    );
+    expect(storeWithPortfolio.getState().apiKeys.data).not.toHaveProperty("coinmate");
+    expect(storeWithPortfolio.getState().portfolio).not.toHaveProperty("coinmate");
   });
 });
 

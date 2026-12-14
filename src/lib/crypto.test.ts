@@ -1,11 +1,10 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { decrypt, encrypt } from "@/lib/crypto";
 
 const legacyPassphrase = "legacy-passphrase";
 const legacyFixture =
   "U2FsdGVkX18AESIzRFVmd71AdGJoT26TTV4Am9vwlaQ314ksGsFSJMBy7sX0M52/Yl+MSeTQnez65mM//NeHhzeCj97DnlQXwUM2sFLY+DZcVgmg39FqjPSJgSPdzOLIlGQTQR7mbZfeJgytPPRTUw==";
-const legacyEmptyPassphraseFixture =
-  "U2FsdGVkX1+hssPU5fYHGNGTKMTU6Zwxdh4iRvleHFs=";
+const legacyEmptyPassphraseFixture = "U2FsdGVkX1+hssPU5fYHGNGTKMTU6Zwxdh4iRvleHFs=";
 
 describe("crypto", () => {
   test("should encrypt and decrypt to the same value", async () => {

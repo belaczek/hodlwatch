@@ -2,20 +2,12 @@ import { createAction, createSelector, createSlice } from "@reduxjs/toolkit";
 import { toast } from "sonner";
 import { sum } from "@/lib/calcFloat";
 import type { ApiCredentials, PortfolioState, RootState } from "@/lib/types";
-import {
-  apiKeysByIdSelector,
-  apiKeysSelector,
-  parseProxySettings,
-} from "@/store/modules/apiKeys";
+import { apiKeysByIdSelector, apiKeysSelector, parseProxySettings } from "@/store/modules/apiKeys";
 import { exchangesListSelector } from "@/store/modules/exchanges";
 import type { AppThunk } from "@/store/thunk";
 
-const deletePortfolioDataAction = createAction<{ exchangeId: string }>(
-  "DELETE_PORTFOLIO_DATA",
-);
-const portfolioDataLoading = createAction<{ exchangeId: string }>(
-  "PORTFOLIO_DATA_LOADING",
-);
+const deletePortfolioDataAction = createAction<{ exchangeId: string }>("DELETE_PORTFOLIO_DATA");
+const portfolioDataLoading = createAction<{ exchangeId: string }>("PORTFOLIO_DATA_LOADING");
 const portfolioDataSuccess = createAction<{
   exchangeId: string;
   data: Record<string, number>;
@@ -61,7 +53,7 @@ const portfolioSlice = createSlice({
           error: null,
           loading: false,
           lastUpdated: Date.now(),
-          data: { ...(data ?? {}) },
+          data: { ...data },
         };
       })
       .addCase(portfolioDataFailure, (state, action) => {
@@ -84,8 +76,7 @@ export default portfolioSlice.reducer;
 
 export const deletePortfolioData = (
   exchangeId: string,
-): ReturnType<typeof deletePortfolioDataAction> =>
-  deletePortfolioDataAction({ exchangeId });
+): ReturnType<typeof deletePortfolioDataAction> => deletePortfolioDataAction({ exchangeId });
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -100,11 +91,7 @@ const extractTotal = (value: unknown): Record<string, number> => {
   }
   const result: Record<string, number> = {};
   for (const [symbol, amount] of Object.entries(total)) {
-    if (
-      symbol === "__proto__" ||
-      symbol === "constructor" ||
-      symbol === "prototype"
-    ) {
+    if (symbol === "__proto__" || symbol === "constructor" || symbol === "prototype") {
       continue;
     }
     if (typeof amount === "number" && Number.isFinite(amount)) {
@@ -131,20 +118,15 @@ export const fetchPortfolioData =
     dispatch(portfolioDataLoading({ exchangeId }));
 
     try {
-      const { default: getExchangeApiService } =
-        await import("@/lib/exchangeApiService");
+      const { default: getExchangeApiService } = await import("@/lib/exchangeApiService");
       const { fetchExchangeAccountBalance } = getExchangeApiService();
       const state = getState();
-      const credentials: ApiCredentials | undefined =
-        apiKeysByIdSelector(exchangeId)(state);
+      const credentials: ApiCredentials | undefined = apiKeysByIdSelector(exchangeId)(state);
       const restCredentials: Partial<ApiCredentials> = { ...credentials };
       delete restCredentials.exchangeId;
       const apiCredentials = parseProxySettings(state)(restCredentials);
 
-      const data: unknown = await fetchExchangeAccountBalance(
-        exchangeId,
-        apiCredentials,
-      );
+      const data: unknown = await fetchExchangeAccountBalance(exchangeId, apiCredentials);
       const totalData = extractTotal(data);
 
       dispatch(portfolioDataSuccess({ exchangeId, data: totalData }));
@@ -154,16 +136,13 @@ export const fetchPortfolioData =
     }
   };
 
-export const fetchAllPortfolioData =
-  (): AppThunk<Promise<void>> => async (dispatch, getState) => {
-    const state = getState();
-    const apiKeys = apiKeysSelector(state);
-    await Promise.all(
-      Object.values(apiKeys).map(({ exchangeId }) =>
-        dispatch(fetchPortfolioData(exchangeId)),
-      ),
-    );
-  };
+export const fetchAllPortfolioData = (): AppThunk<Promise<void>> => async (dispatch, getState) => {
+  const state = getState();
+  const apiKeys = apiKeysSelector(state);
+  await Promise.all(
+    Object.values(apiKeys).map(({ exchangeId }) => dispatch(fetchPortfolioData(exchangeId))),
+  );
+};
 
 export const portfolioStateSelector = (
   state: Partial<Pick<RootState, "portfolio">>,

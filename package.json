@@ -1,42 +1,38 @@
 {
   "name": "hodlwatch",
-  "homepage": "https://hodl.watch",
   "version": "0.5.0",
   "private": false,
-  "type": "module",
+  "homepage": "https://hodl.watch",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git://github.com/belaczek/hodlwatch.git"
   },
-  "engines": {
-    "node": ">=26.0.0"
-  },
-  "packageManager": "pnpm@12.29.0",
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && node scripts/post-build.mjs",
-    "start": "serve -l 3000 out",
-    "preview": "serve -l 3000 out",
+    "dev": "vp dev",
+    "build": "vp build && node scripts/post-build.mjs",
+    "start": "vp preview --host 127.0.0.1 --port 3000",
+    "preview": "vp preview --host 127.0.0.1 --port 3000",
     "cors-server": "node scripts/cors-server.mjs",
-    "lint": "eslint . --max-warnings=0",
+    "lint": "vp lint",
+    "format": "vp fmt",
+    "format:check": "vp fmt --check",
+    "check": "vp check",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
+    "test": "vp test",
+    "test:watch": "vp test --watch",
+    "test:coverage": "vp test --coverage",
     "test:e2e": "playwright test",
-    "analyze": "ANALYZE=true next build && node scripts/post-build.mjs",
-    "prepare": "husky"
+    "prepare": "vp config --no-agent"
   },
   "dependencies": {
     "@noble/hashes": "^2.5.0",
     "@reduxjs/toolkit": "^2.16.0",
+    "@tanstack/react-router": "^1.171.0",
     "big.js": "^7.0.1",
     "ccxt": "^4.5.97",
     "date-fns": "^4.4.0",
-    "next": "^16.5.1",
     "protobufjs": "^7.6.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -45,9 +41,8 @@
     "sonner": "^2.0.8"
   },
   "devDependencies": {
-    "@next/bundle-analyzer": "^16.5.1",
     "@playwright/test": "^1.66.0",
-    "@tailwindcss/postcss": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
@@ -57,20 +52,14 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.17.0",
-    "eslint-config-next": "^16.5.1",
     "happy-dom": "^21.0.4",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.7.0",
-    "prettier": "^3.10.3",
-    "prettier-plugin-tailwindcss": "^0.8.1",
-    "serve": "^14.2.8",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
+    "vite-plus": "1.10.0",
     "vitest": "^5.1.2"
   },
-  "lint-staged": {
-    "*.{ts,tsx,js,mjs,css,json,md}": "prettier --write",
-    "*.{ts,tsx,js,mjs}": "eslint --max-warnings=0 --no-warn-ignored"
-  }
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "packageManager": "pnpm@12.29.0"
 }

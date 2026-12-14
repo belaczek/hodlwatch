@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import AppLayout from "@/components/AppLayout";
 import PortfolioStats from "@/components/PortfolioStats";
@@ -17,10 +15,7 @@ import {
   quoteSymbolSelector,
 } from "@/store/modules/core";
 import { apiKeysSelector } from "@/store/modules/apiKeys";
-import {
-  activeTimeFrameSelector,
-  currentPriceDataStateSelector,
-} from "@/store/modules/priceData";
+import { activeTimeFrameSelector, currentPriceDataStateSelector } from "@/store/modules/priceData";
 import {
   activeExchangeFilterSelector,
   marketValueSelector,
@@ -30,13 +25,12 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 export default function MainPage() {
   const dispatch = useAppDispatch();
-  const router = useRouter();
+  const navigate = useNavigate();
 
   const appIsInitialized = useAppSelector(appStateSelector);
   const exchangeFilterId = useAppSelector(activeExchangeFilterIdSelector);
   const symbolFilterId = useAppSelector(activeSymbolFilterSelector);
-  const quoteSymbol =
-    useAppSelector(quoteSymbolSelector) ?? DEFAULT_QUOTE_SYMBOL;
+  const quoteSymbol = useAppSelector(quoteSymbolSelector) ?? DEFAULT_QUOTE_SYMBOL;
   const activeTimeFrame = useAppSelector(activeTimeFrameSelector) ?? TF_1M;
   const currentPriceData = useAppSelector(currentPriceDataStateSelector);
   const filterExchange = useAppSelector(activeExchangeFilterSelector);
@@ -65,24 +59,20 @@ export default function MainPage() {
 
   useEffect(() => {
     if (!appIsInitialized) {
-      router.replace("/");
+      void navigate({ to: "/", replace: true });
       return;
     }
     void dispatch(fetchInitData()).catch(() => {
-      toast.error(
-        "Failed to initialize app data. Check your connection and reload.",
-      );
+      toast.error("Failed to initialize app data. Check your connection and reload.");
     });
-  }, [appIsInitialized, dispatch, router]);
+  }, [appIsInitialized, navigate, dispatch]);
 
   if (!appIsInitialized) {
     return null;
   }
 
   const exchangeFilterName = filterExchange?.name ?? null;
-  const symbolFilterPrice = symbolFilterId
-    ? currentPriceData?.[symbolFilterId]
-    : undefined;
+  const symbolFilterPrice = symbolFilterId ? currentPriceData?.[symbolFilterId] : undefined;
   const appIsNotEmpty = Object.keys(exchanges ?? {}).length > 0;
 
   return (

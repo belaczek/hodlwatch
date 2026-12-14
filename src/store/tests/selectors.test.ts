@@ -1,9 +1,5 @@
-import { describe, expect, test } from "vitest";
-import {
-  DEFAULT_PROXY_URL,
-  DEFAULT_QUOTE_SYMBOL,
-  TF_1M,
-} from "@/lib/constants";
+import { describe, expect, test } from "vite-plus/test";
+import { DEFAULT_PROXY_URL, DEFAULT_QUOTE_SYMBOL, TF_1M } from "@/lib/constants";
 import type { RootState } from "@/lib/types";
 import {
   activeExchangeFilterSelector,
@@ -273,9 +269,7 @@ describe("global selectors", () => {
   });
 
   test("should select performance of target exchange account", () => {
-    const res = portfolioPerformanceSelector({ exchangeId: "coinmate" })(
-      testState,
-    );
+    const res = portfolioPerformanceSelector({ exchangeId: "coinmate" })(testState);
     expect(res).toEqual({ absolute: 41, relative: 25.79 });
   });
 

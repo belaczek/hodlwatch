@@ -1,12 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  Area,
-  AreaChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { TooltipValueType } from "recharts";
 import { roundValue } from "@/lib/calcFloat";
 import { stringToColour } from "@/lib/stringToColor";
@@ -41,9 +34,7 @@ const formatTooltipValue = (quoteSymbol: string) =>
     if (value === undefined) {
       return <span />;
     }
-    const displayValue = Array.isArray(value)
-      ? value.join(" - ")
-      : String(value);
+    const displayValue = Array.isArray(value) ? value.join(" - ") : String(value);
     return (
       <span>
         {displayValue} {quoteSymbol}
@@ -55,9 +46,7 @@ const tooltipSorter = () => 1;
 
 const renderTooltipLabel = (label: unknown) => (
   <>
-    <span className="text-[11px] text-slate-500 uppercase">
-      portfolio market value
-    </span>
+    <span className="text-[11px] text-slate-500 uppercase">portfolio market value</span>
     <br />
     <strong>{label as ReactNode}</strong>
     <br />
@@ -75,11 +64,7 @@ const tooltipContentStyle = {
 /**
  * Static chart component
  */
-export default function Chart({
-  chartData,
-  baseSymbols,
-  quoteSymbol,
-}: ChartProps) {
+export default function Chart({ chartData, baseSymbols, quoteSymbol }: ChartProps) {
   const data = Array.isArray(chartData) ? chartData : [];
 
   const symbols: ChartSymbol[] =
@@ -95,16 +80,9 @@ export default function Chart({
         : [];
 
   return (
-    <div
-      className="h-full w-full min-w-0"
-      role="img"
-      aria-label="Portfolio market value chart"
-    >
+    <div className="h-full w-full min-w-0" role="img" aria-label="Portfolio market value chart">
       <ResponsiveContainer width="100%" aspect={2.5} debounce={1}>
-        <AreaChart
-          data={data}
-          margin={{ top: 0, right: 0, left: 0, bottom: 0 }}
-        >
+        <AreaChart data={data} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
           <XAxis
             dataKey="time"
             minTickGap={40}

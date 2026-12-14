@@ -59,12 +59,10 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> => {
 };
 
 const isQuoteSymbol = (value: unknown): value is QuoteSymbol =>
-  typeof value === "string" &&
-  (QUOTE_SYMBOL_LIST as readonly string[]).includes(value);
+  typeof value === "string" && (QUOTE_SYMBOL_LIST as readonly string[]).includes(value);
 
 const isTimeFrameId = (value: unknown): value is TimeFrameId =>
-  typeof value === "string" &&
-  Object.prototype.hasOwnProperty.call(TIME_FRAMES, value);
+  typeof value === "string" && Object.prototype.hasOwnProperty.call(TIME_FRAMES, value);
 
 const sanitizeCore = (value: unknown): CoreState => {
   const result: CoreState = { ...INITIAL_CORE_STATE };
@@ -109,8 +107,7 @@ const sanitizePortfolio = (value: unknown): PortfolioState => {
       loading: typeof rawEntry.loading === "boolean" ? rawEntry.loading : false,
       error: rawEntry.error ?? null,
       lastUpdated:
-        typeof rawEntry.lastUpdated === "number" &&
-        Number.isFinite(rawEntry.lastUpdated)
+        typeof rawEntry.lastUpdated === "number" && Number.isFinite(rawEntry.lastUpdated)
           ? rawEntry.lastUpdated
           : null,
       data: sanitizeHoldings(rawEntry.data),
@@ -120,10 +117,7 @@ const sanitizePortfolio = (value: unknown): PortfolioState => {
   return result;
 };
 
-const sanitizeCredentialsEntry = (
-  exchangeId: string,
-  value: unknown,
-): ApiCredentials | null => {
+const sanitizeCredentialsEntry = (exchangeId: string, value: unknown): ApiCredentials | null => {
   if (!isPlainObject(value)) {
     return null;
   }
@@ -216,30 +210,21 @@ export const migratePersistedState = (raw: unknown): RootState => {
   };
 };
 
-const applyPreloadedState = (
-  base: RootState,
-  preloadedState?: Partial<RootState>,
-): RootState => {
+const applyPreloadedState = (base: RootState, preloadedState?: Partial<RootState>): RootState => {
   if (!preloadedState) {
     return base;
   }
   return {
-    core: preloadedState.core
-      ? { ...base.core, ...preloadedState.core }
-      : base.core,
+    core: preloadedState.core ? { ...base.core, ...preloadedState.core } : base.core,
     portfolio: preloadedState.portfolio ?? base.portfolio,
     exchanges: preloadedState.exchanges
       ? { ...base.exchanges, ...preloadedState.exchanges }
       : base.exchanges,
-    apiKeys: preloadedState.apiKeys
-      ? { ...base.apiKeys, ...preloadedState.apiKeys }
-      : base.apiKeys,
+    apiKeys: preloadedState.apiKeys ? { ...base.apiKeys, ...preloadedState.apiKeys } : base.apiKeys,
     priceData: preloadedState.priceData
       ? { ...base.priceData, ...preloadedState.priceData }
       : base.priceData,
-    modals: preloadedState.modals
-      ? { ...base.modals, ...preloadedState.modals }
-      : base.modals,
+    modals: preloadedState.modals ? { ...base.modals, ...preloadedState.modals } : base.modals,
   };
 };
 

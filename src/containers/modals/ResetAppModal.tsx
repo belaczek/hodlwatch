@@ -1,5 +1,3 @@
-"use client";
-
 import ModalWrapper from "./ModalWrapper";
 import { resetApp } from "@/store/modules/core";
 import { useAppDispatch } from "@/store/hooks";
@@ -35,8 +33,7 @@ export default function ResetAppModal({ closeModal }: ResetAppModalProps) {
           </svg>
         </div>
         <p className="mb-6 leading-relaxed font-semibold text-slate-800">
-          Are you sure you want to delete all your data? This step can not be
-          undone.
+          Are you sure you want to delete all your data? This step can not be undone.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button

@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useMemo } from "react";
 import { createSelector } from "@reduxjs/toolkit";
 import { multiply, roundValue } from "@/lib/calcFloat";
@@ -46,12 +44,8 @@ export default function PortfolioListContainer({
   const storeSymbolFilter = useAppSelector(activeSymbolFilterSelector);
   const quoteSymbol = useAppSelector(quoteSymbolSelector);
 
-  const exchangeId =
-    exchangeFilter !== undefined
-      ? exchangeFilter
-      : (storeExchangeFilter ?? null);
-  const symbol =
-    symbolFilter !== undefined ? symbolFilter : (storeSymbolFilter ?? null);
+  const exchangeId = exchangeFilter !== undefined ? exchangeFilter : (storeExchangeFilter ?? null);
+  const symbol = symbolFilter !== undefined ? symbolFilter : (storeSymbolFilter ?? null);
 
   const symbolsSelector = useMemo(
     () => portfolioSymbolsSelector({ exchangeId, symbol }),
@@ -75,9 +69,7 @@ export default function PortfolioListContainer({
         return Object.keys(symbolsRecord).map((name) => {
           const rawPrice = priceMap[name];
           const price =
-            typeof rawPrice === "number" || typeof rawPrice === "string"
-              ? rawPrice
-              : undefined;
+            typeof rawPrice === "number" || typeof rawPrice === "string" ? rawPrice : undefined;
           const amount = toFiniteNumber(symbolsRecord[name]);
           return {
             name,

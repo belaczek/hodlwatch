@@ -1,9 +1,9 @@
 minimumReleaseAgeExclude:
   - "@types/react@19.3.4"
-  - prettier@3.10.3
 allowBuilds:
   bufferutil: false
   ccxt: false
   protobufjs: false
 overrides:
+  "vite@*": "npm:@voidzero-dev/vite-plus-core@8.4.2000"
   "ws@>=8.0.0 <8.23.0": "8.23.2"

@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useMemo } from "react";
 import { format, isValid } from "date-fns";
 import Chart from "@/components/Chart";
@@ -14,10 +12,7 @@ import {
   activeSymbolFilterSelector,
   quoteSymbolSelector,
 } from "@/store/modules/core";
-import {
-  activeTimeFrameSelector,
-  changeTimeFrame,
-} from "@/store/modules/priceData";
+import { activeTimeFrameSelector, changeTimeFrame } from "@/store/modules/priceData";
 import { chartDataMarketValueSelector } from "@/store/selectors";
 
 export interface ChartContainerProps {
@@ -51,7 +46,7 @@ const formatChartTime = (value: unknown, dateFormat: string): string => {
     }
     return String(value);
   }
-  return String(value);
+  return "";
 };
 
 /**
@@ -70,14 +65,9 @@ export default function ChartContainer({
   const storeActiveTimeFrame = useAppSelector(activeTimeFrameSelector);
   const quoteSymbol = useAppSelector(quoteSymbolSelector);
 
-  const exchangeId =
-    exchangeFilter !== undefined
-      ? exchangeFilter
-      : (storeExchangeFilter ?? null);
-  const symbol =
-    symbolFilter !== undefined ? symbolFilter : (storeSymbolFilter ?? null);
-  const activeTf: TimeFrameId =
-    activeTimeFrame ?? storeActiveTimeFrame ?? TF_1M;
+  const exchangeId = exchangeFilter !== undefined ? exchangeFilter : (storeExchangeFilter ?? null);
+  const symbol = symbolFilter !== undefined ? symbolFilter : (storeSymbolFilter ?? null);
+  const activeTf: TimeFrameId = activeTimeFrame ?? storeActiveTimeFrame ?? TF_1M;
 
   const chartDataSelector = useMemo(
     () => chartDataMarketValueSelector({ exchangeId, symbol }),
@@ -87,9 +77,7 @@ export default function ChartContainer({
   const rawChartData: unknown = useAppSelector(chartDataSelector);
 
   const { chartData, baseSymbols } = useMemo(() => {
-    const rows = Array.isArray(rawChartData)
-      ? rawChartData.filter(isRecord)
-      : [];
+    const rows = Array.isArray(rawChartData) ? rawChartData.filter(isRecord) : [];
 
     if (rows.length === 0) {
       return {
@@ -112,9 +100,7 @@ export default function ChartContainer({
       colour: stringToColour(name),
     }));
 
-    const dateFormat =
-      TIME_FRAMES[activeTf]?.chartDateFormat ??
-      TIME_FRAMES[TF_1M].chartDateFormat;
+    const dateFormat = TIME_FRAMES[activeTf]?.chartDateFormat ?? TIME_FRAMES[TF_1M].chartDateFormat;
 
     const formattedData: ChartDataPoint[] = rows.map((row) => {
       const point: ChartDataPoint = {
@@ -139,16 +125,8 @@ export default function ChartContainer({
   return (
     <section className={`px-4 pt-6 sm:px-6 lg:px-8 ${className}`}>
       <div className="mx-auto max-w-7xl rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
-        <div
-          id="portfolio-chart-panel"
-          role="tabpanel"
-          aria-label="Portfolio market value chart"
-        >
-          <Chart
-            chartData={chartData}
-            baseSymbols={baseSymbols}
-            quoteSymbol={quoteSymbol ?? ""}
-          />
+        <div id="portfolio-chart-panel" role="tabpanel" aria-label="Portfolio market value chart">
+          <Chart chartData={chartData} baseSymbols={baseSymbols} quoteSymbol={quoteSymbol ?? ""} />
         </div>
         <div className="mt-4">
           <TimeFrames activeTf={activeTf} onChange={handleTfChange} />

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { TF_1D, TF_1M } from "@/lib/constants";
 import type { HistoData, PriceDataState, RootState } from "@/lib/types";
 import reducer, {

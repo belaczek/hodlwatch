@@ -41,20 +41,12 @@ function hasControlOrWhitespace(value) {
 export function parseTargetUrl(input, options = {}) {
   const allowHttp = options.allowHttp === true;
 
-  if (
-    typeof input !== "string" ||
-    input.length === 0 ||
-    input.length > MAX_REQUEST_URL_LENGTH
-  ) {
+  if (typeof input !== "string" || input.length === 0 || input.length > MAX_REQUEST_URL_LENGTH) {
     throw new ProxyError(400, "invalid_target", "Invalid target URL");
   }
 
   if (!input.startsWith("/") || input.startsWith("//")) {
-    throw new ProxyError(
-      400,
-      "invalid_target",
-      "Target URL must be supplied as /<absolute-url>",
-    );
+    throw new ProxyError(400, "invalid_target", "Target URL must be supplied as /<absolute-url>");
   }
 
   let candidate = input.slice(1);
@@ -82,15 +74,8 @@ export function parseTargetUrl(input, options = {}) {
     throw new ProxyError(400, "invalid_target", "Invalid target URL");
   }
 
-  if (
-    target.protocol !== "https:" &&
-    !(allowHttp && target.protocol === "http:")
-  ) {
-    throw new ProxyError(
-      403,
-      "scheme_not_allowed",
-      "Only https targets are allowed",
-    );
+  if (target.protocol !== "https:" && !(allowHttp && target.protocol === "http:")) {
+    throw new ProxyError(403, "scheme_not_allowed", "Only https targets are allowed");
   }
 
   if (!target.hostname) {
@@ -101,13 +86,8 @@ export function parseTargetUrl(input, options = {}) {
     throw new ProxyError(400, "invalid_target", "Invalid target port");
   }
 
-  const authority =
-    /^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i.exec(candidate)?.[1] ?? "";
-  if (
-    target.username !== "" ||
-    target.password !== "" ||
-    authority.includes("@")
-  ) {
+  const authority = /^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i.exec(candidate)?.[1] ?? "";
+  if (target.username !== "" || target.password !== "" || authority.includes("@")) {
     throw new ProxyError(
       400,
       "credentials_not_allowed",
@@ -244,11 +224,7 @@ export function isBlockedIp(ip) {
     if (bytesAreZero(bytes, 0, 16)) return true;
     if (bytesAreZero(bytes, 0, 15) && bytes[15] === 1) return true;
 
-    if (
-      bytesAreZero(bytes, 0, 10) &&
-      bytes[10] === 0xff &&
-      bytes[11] === 0xff
-    ) {
+    if (bytesAreZero(bytes, 0, 10) && bytes[10] === 0xff && bytes[11] === 0xff) {
       return isBlockedIp(ipv4FromBytes(bytes, 12));
     }
 
@@ -305,13 +281,7 @@ const BLOCKED_HOSTNAMES = new Set([
   "instance-data.ec2.internal",
 ]);
 
-const BLOCKED_HOST_SUFFIXES = [
-  ".localhost",
-  ".local",
-  ".internal",
-  ".home.arpa",
-  ".lan",
-];
+const BLOCKED_HOST_SUFFIXES = [".localhost", ".local", ".internal", ".home.arpa", ".lan"];
 
 export function isBlockedHostname(hostname) {
   const value = normalizeHostname(hostname);
@@ -348,10 +318,7 @@ const STRIPPED_REQUEST_HEADERS = new Set([
   "x-forwarded-proto",
 ]);
 
-const STRIPPED_RESPONSE_HEADERS = new Set([
-  ...HOP_BY_HOP_HEADERS,
-  "set-cookie",
-]);
+const STRIPPED_RESPONSE_HEADERS = new Set([...HOP_BY_HOP_HEADERS, "set-cookie"]);
 
 function connectionTokens(headers) {
   const raw = headers.connection ?? headers["proxy-connection"];
@@ -372,19 +339,14 @@ function copyHeaders(headers) {
   for (const [name, value] of Object.entries(headers)) {
     if (value === undefined) continue;
     const lower = name.toLowerCase();
-    result[lower] = Array.isArray(value)
-      ? value.map((entry) => String(entry))
-      : String(value);
+    result[lower] = Array.isArray(value) ? value.map((entry) => String(entry)) : String(value);
   }
   return result;
 }
 
 export function filterRequestHeaders(headers) {
   if (!headers || typeof headers !== "object") return {};
-  const dropped = new Set([
-    ...STRIPPED_REQUEST_HEADERS,
-    ...connectionTokens(headers),
-  ]);
+  const dropped = new Set([...STRIPPED_REQUEST_HEADERS, ...connectionTokens(headers)]);
   const result = {};
   for (const [name, value] of Object.entries(copyHeaders(headers))) {
     if (dropped.has(name)) continue;
@@ -395,10 +357,7 @@ export function filterRequestHeaders(headers) {
 
 export function filterResponseHeaders(headers) {
   if (!headers || typeof headers !== "object") return {};
-  const dropped = new Set([
-    ...STRIPPED_RESPONSE_HEADERS,
-    ...connectionTokens(headers),
-  ]);
+  const dropped = new Set([...STRIPPED_RESPONSE_HEADERS, ...connectionTokens(headers)]);
   const result = {};
   for (const [name, value] of Object.entries(copyHeaders(headers))) {
     if (dropped.has(name)) continue;
@@ -414,8 +373,7 @@ function normalizeOrigin(value) {
   if (!trimmed) return null;
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:")
-      return null;
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
     if (parsed.origin === "null") return null;
     return parsed.origin;
   } catch {
@@ -425,9 +383,7 @@ function normalizeOrigin(value) {
 
 export function parseAllowedOrigins(value) {
   if (Array.isArray(value)) {
-    return value
-      .map((entry) => normalizeOrigin(entry))
-      .filter((entry) => entry !== null);
+    return value.map((entry) => normalizeOrigin(entry)).filter((entry) => entry !== null);
   }
   if (typeof value === "string") {
     const parsed = value
@@ -449,9 +405,7 @@ function parsePositiveInt(raw, fallback) {
 
 function parsePort(raw) {
   const parsed = Number(String(raw ?? "").trim());
-  return Number.isInteger(parsed) && parsed >= 0 && parsed <= 65535
-    ? parsed
-    : DEFAULT_PORT;
+  return Number.isInteger(parsed) && parsed >= 0 && parsed <= 65535 ? parsed : DEFAULT_PORT;
 }
 
 function parseBool(raw) {
@@ -489,7 +443,7 @@ function sendError(req, res, status, code, message, options = {}) {
     ...createBaseResponseHeaders(options.origin ?? null),
     "content-type": "application/json; charset=utf-8",
     "content-length": String(Buffer.byteLength(payload)),
-    ...(options.headers ?? {}),
+    ...options.headers,
   };
   if (options.close) headers.connection = "close";
   res.writeHead(status, headers);
@@ -505,11 +459,7 @@ async function resolveTargetAddresses(target, lookupFn) {
   const literalFamily = net.isIP(hostname);
   if (literalFamily !== 0) {
     if (isBlockedIp(hostname)) {
-      throw new ProxyError(
-        403,
-        "blocked_target",
-        "Target address is not allowed",
-      );
+      throw new ProxyError(403, "blocked_target", "Target address is not allowed");
     }
     return [{ address: hostname, family: literalFamily }];
   }
@@ -518,55 +468,31 @@ async function resolveTargetAddresses(target, lookupFn) {
   try {
     resolved = await lookupFn(hostname, { all: true, verbatim: true });
   } catch {
-    throw new ProxyError(
-      502,
-      "dns_resolution_failed",
-      "Target host could not be resolved",
-    );
+    throw new ProxyError(502, "dns_resolution_failed", "Target host could not be resolved");
   }
 
   const list = Array.isArray(resolved)
     ? resolved
-    : resolved &&
-        typeof resolved === "object" &&
-        typeof resolved.address === "string"
+    : resolved && typeof resolved === "object" && typeof resolved.address === "string"
       ? [resolved]
       : [];
 
   if (list.length === 0) {
-    throw new ProxyError(
-      502,
-      "dns_resolution_failed",
-      "Target host could not be resolved",
-    );
+    throw new ProxyError(502, "dns_resolution_failed", "Target host could not be resolved");
   }
 
   const addresses = [];
   for (const entry of list) {
     if (!entry || typeof entry.address !== "string") {
-      throw new ProxyError(
-        502,
-        "dns_resolution_failed",
-        "Target host could not be resolved",
-      );
+      throw new ProxyError(502, "dns_resolution_failed", "Target host could not be resolved");
     }
     const family =
-      entry.family === 4 || entry.family === 6
-        ? entry.family
-        : net.isIP(entry.address);
+      entry.family === 4 || entry.family === 6 ? entry.family : net.isIP(entry.address);
     if (family !== 4 && family !== 6) {
-      throw new ProxyError(
-        502,
-        "dns_resolution_failed",
-        "Target host could not be resolved",
-      );
+      throw new ProxyError(502, "dns_resolution_failed", "Target host could not be resolved");
     }
     if (isBlockedIp(entry.address)) {
-      throw new ProxyError(
-        403,
-        "blocked_target",
-        "Target address is not allowed",
-      );
+      throw new ProxyError(403, "blocked_target", "Target address is not allowed");
     }
     addresses.push({ address: entry.address, family });
   }
@@ -613,13 +539,7 @@ function readRequestBody(req, maxBytes) {
       size += buffer.length;
       if (size > maxBytes) {
         chunks.length = 0;
-        fail(
-          new ProxyError(
-            413,
-            "request_too_large",
-            "Request body exceeds size limit",
-          ),
-        );
+        fail(new ProxyError(413, "request_too_large", "Request body exceeds size limit"));
         return;
       }
       chunks.push(buffer);
@@ -719,30 +639,18 @@ function proxyTarget(req, res, target, addresses, body, allowedOrigin, config) {
 
       const statusCode = upstreamRes.statusCode ?? 502;
       const upstreamHeaders = upstreamRes.headers ?? {};
-      if (
-        (statusCode >= 300 && statusCode < 400) ||
-        upstreamHeaders.location !== undefined
-      ) {
+      if ((statusCode >= 300 && statusCode < 400) || upstreamHeaders.location !== undefined) {
         upstreamRes.destroy?.();
         fail(502, "redirect_blocked", "Upstream redirects are not allowed");
         return;
       }
 
-      const declaredLength = firstHeaderValue(
-        upstreamHeaders["content-length"],
-      );
+      const declaredLength = firstHeaderValue(upstreamHeaders["content-length"]);
       if (declaredLength !== undefined) {
         const parsedLength = Number(declaredLength);
-        if (
-          Number.isFinite(parsedLength) &&
-          parsedLength > config.maxResponseBytes
-        ) {
+        if (Number.isFinite(parsedLength) && parsedLength > config.maxResponseBytes) {
           upstreamRes.destroy?.();
-          fail(
-            502,
-            "response_too_large",
-            "Upstream response exceeds size limit",
-          );
+          fail(502, "response_too_large", "Upstream response exceeds size limit");
           return;
         }
       }
@@ -798,16 +706,9 @@ function proxyTarget(req, res, target, addresses, body, allowedOrigin, config) {
         finished = true;
         clearTimer();
         if (!res.headersSent && !res.writableEnded) {
-          sendError(
-            req,
-            res,
-            502,
-            "upstream_error",
-            "Upstream request failed",
-            {
-              origin: allowedOrigin,
-            },
-          );
+          sendError(req, res, 502, "upstream_error", "Upstream request failed", {
+            origin: allowedOrigin,
+          });
         } else if (!res.destroyed) {
           res.destroy();
         }
@@ -862,16 +763,11 @@ function proxyTarget(req, res, target, addresses, body, allowedOrigin, config) {
 
 async function handleRequest(req, res, config) {
   const originHeader = req.headers.origin;
-  const requestOrigin = Array.isArray(originHeader)
-    ? originHeader[0]
-    : originHeader;
+  const requestOrigin = Array.isArray(originHeader) ? originHeader[0] : originHeader;
   let allowedOrigin = null;
 
   if (requestOrigin !== undefined) {
-    if (
-      typeof requestOrigin !== "string" ||
-      !config.allowedOrigins.includes(requestOrigin)
-    ) {
+    if (typeof requestOrigin !== "string" || !config.allowedOrigins.includes(requestOrigin)) {
       sendError(req, res, 403, "origin_not_allowed", "Origin is not allowed");
       return;
     }
@@ -897,8 +793,7 @@ async function handleRequest(req, res, config) {
       return;
     }
 
-    const requestedHeadersHeader =
-      req.headers["access-control-request-headers"];
+    const requestedHeadersHeader = req.headers["access-control-request-headers"];
     const requestedHeaders = Array.isArray(requestedHeadersHeader)
       ? requestedHeadersHeader.join(", ")
       : requestedHeadersHeader;
@@ -947,20 +842,12 @@ async function handleRequest(req, res, config) {
   let body = null;
   if (method === "POST") {
     const lengthHeader = req.headers["content-length"];
-    const declaredLength =
-      typeof lengthHeader === "string" ? Number(lengthHeader) : NaN;
-    if (
-      Number.isFinite(declaredLength) &&
-      declaredLength > config.maxRequestBodyBytes
-    ) {
-      sendError(
-        req,
-        res,
-        413,
-        "request_too_large",
-        "Request body exceeds size limit",
-        { origin: allowedOrigin, close: true },
-      );
+    const declaredLength = typeof lengthHeader === "string" ? Number(lengthHeader) : NaN;
+    if (Number.isFinite(declaredLength) && declaredLength > config.maxRequestBodyBytes) {
+      sendError(req, res, 413, "request_too_large", "Request body exceeds size limit", {
+        origin: allowedOrigin,
+        close: true,
+      });
       return;
     }
     try {
@@ -997,19 +884,12 @@ export function createProxyServer(options = {}) {
         : parseBool(process.env.ALLOW_HTTP),
     maxRequestBodyBytes:
       options.maxRequestBodyBytes ??
-      parsePositiveInt(
-        process.env.MAX_REQUEST_BODY_BYTES,
-        DEFAULT_MAX_REQUEST_BODY_BYTES,
-      ),
+      parsePositiveInt(process.env.MAX_REQUEST_BODY_BYTES, DEFAULT_MAX_REQUEST_BODY_BYTES),
     maxResponseBytes:
       options.maxResponseBytes ??
-      parsePositiveInt(
-        process.env.MAX_RESPONSE_BYTES,
-        DEFAULT_MAX_RESPONSE_BYTES,
-      ),
+      parsePositiveInt(process.env.MAX_RESPONSE_BYTES, DEFAULT_MAX_RESPONSE_BYTES),
     timeoutMs:
-      options.timeoutMs ??
-      parsePositiveInt(process.env.PROXY_TIMEOUT_MS, DEFAULT_TIMEOUT_MS),
+      options.timeoutMs ?? parsePositiveInt(process.env.PROXY_TIMEOUT_MS, DEFAULT_TIMEOUT_MS),
     lookup: options.lookup ?? dnsLookup,
     requestImpl: options.requestImpl,
   };
@@ -1042,8 +922,7 @@ function startServerFromEnv() {
 
   server.listen(port, host, () => {
     const address = server.address();
-    const boundPort =
-      address && typeof address === "object" ? address.port : port;
+    const boundPort = address && typeof address === "object" ? address.port : port;
     console.log(`CORS proxy listening on ${host}:${boundPort}`);
   });
 
@@ -1051,9 +930,6 @@ function startServerFromEnv() {
 }
 
 const entryPath = process.argv[1];
-if (
-  entryPath &&
-  import.meta.url === pathToFileURL(resolvePath(entryPath)).href
-) {
+if (entryPath && import.meta.url === pathToFileURL(resolvePath(entryPath)).href) {
   startServerFromEnv();
 }

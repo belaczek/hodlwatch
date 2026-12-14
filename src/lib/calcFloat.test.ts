@@ -1,11 +1,5 @@
-import { describe, expect, test } from "vitest";
-import {
-  absoluteChange,
-  multiply,
-  percentageChange,
-  roundValue,
-  sum,
-} from "@/lib/calcFloat";
+import { describe, expect, test } from "vite-plus/test";
+import { absoluteChange, multiply, percentageChange, roundValue, sum } from "@/lib/calcFloat";
 
 describe("calcFloat", () => {
   test("should sum two numbers", () => {

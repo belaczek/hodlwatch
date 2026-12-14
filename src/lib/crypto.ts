@@ -61,10 +61,7 @@ const serializeValue = (value: unknown): string => {
   return stringified;
 };
 
-const deriveV2Key = async (
-  passphrase: string,
-  salt: Uint8Array,
-): Promise<CryptoKey> => {
+const deriveV2Key = async (passphrase: string, salt: Uint8Array): Promise<CryptoKey> => {
   const subtle = getSubtle();
   const keyMaterial = await subtle.importKey(
     "raw",
@@ -90,10 +87,7 @@ const deriveV2Key = async (
 /**
  * Encrypt a value into a versioned string (PBKDF2-SHA256 + AES-256-GCM).
  */
-export const encrypt = async (
-  value: unknown = {},
-  passphrase = "",
-): Promise<string> => {
+export const encrypt = async (value: unknown = {}, passphrase = ""): Promise<string> => {
   const subtle = getSubtle();
   const plaintext = textEncoder.encode(serializeValue(value));
 
@@ -118,10 +112,7 @@ export const encrypt = async (
   return `${VERSION_PREFIX}${bytesToBase64(salt)}:${bytesToBase64(iv)}:${bytesToBase64(ciphertext)}`;
 };
 
-const decryptV2 = async (
-  cipher: string,
-  passphrase: string,
-): Promise<string> => {
+const decryptV2 = async (cipher: string, passphrase: string): Promise<string> => {
   const parts = cipher.slice(VERSION_PREFIX.length).split(":");
   if (parts.length !== 3) {
     throw new Error("Invalid ciphertext format");
@@ -131,11 +122,7 @@ const decryptV2 = async (
   const iv = base64ToBytes(ivPart);
   const ciphertext = base64ToBytes(cipherPart);
 
-  if (
-    salt.length !== SALT_LENGTH ||
-    iv.length !== IV_LENGTH ||
-    ciphertext.length < 16
-  ) {
+  if (salt.length !== SALT_LENGTH || iv.length !== IV_LENGTH || ciphertext.length < 16) {
     throw new Error("Invalid ciphertext parameters");
   }
 
@@ -153,9 +140,7 @@ const decryptV2 = async (
       ciphertext as BufferSource,
     );
   } catch {
-    throw new Error(
-      "Unable to decrypt: wrong passphrase or corrupted ciphertext",
-    );
+    throw new Error("Unable to decrypt: wrong passphrase or corrupted ciphertext");
   }
 
   return textDecoder.decode(plaintext);
@@ -182,14 +167,9 @@ const evpBytesToKey = (
   return derived;
 };
 
-const LEGACY_SALTED_MAGIC = new Uint8Array([
-  0x53, 0x61, 0x6c, 0x74, 0x65, 0x64, 0x5f, 0x5f,
-]);
+const LEGACY_SALTED_MAGIC = new Uint8Array([0x53, 0x61, 0x6c, 0x74, 0x65, 0x64, 0x5f, 0x5f]);
 
-const decryptLegacy = async (
-  cipher: string,
-  passphrase: string,
-): Promise<string> => {
+const decryptLegacy = async (cipher: string, passphrase: string): Promise<string> => {
   const raw = base64ToBytes(cipher);
   if (raw.length < LEGACY_SALTED_MAGIC.length + 8 + 16) {
     throw new Error("Invalid legacy ciphertext");
@@ -200,10 +180,7 @@ const decryptLegacy = async (
     }
   }
 
-  const salt = raw.slice(
-    LEGACY_SALTED_MAGIC.length,
-    LEGACY_SALTED_MAGIC.length + 8,
-  );
+  const salt = raw.slice(LEGACY_SALTED_MAGIC.length, LEGACY_SALTED_MAGIC.length + 8);
   const ciphertext = raw.slice(LEGACY_SALTED_MAGIC.length + 8);
   const keyAndIv = evpBytesToKey(textEncoder.encode(passphrase), salt, 48);
   const keyBytes = keyAndIv.slice(0, 32);
@@ -226,9 +203,7 @@ const decryptLegacy = async (
       ciphertext as BufferSource,
     );
   } catch {
-    throw new Error(
-      "Unable to decrypt: wrong passphrase or corrupted ciphertext",
-    );
+    throw new Error("Unable to decrypt: wrong passphrase or corrupted ciphertext");
   }
 
   return textDecoder.decode(plaintext);
@@ -237,10 +212,7 @@ const decryptLegacy = async (
 /**
  * Decrypt a value produced by the current format or by the legacy CryptoJS format.
  */
-export const decrypt = async (
-  cipher: string,
-  passphrase = "",
-): Promise<unknown> => {
+export const decrypt = async (cipher: string, passphrase = ""): Promise<unknown> => {
   if (typeof cipher !== "string" || cipher.length === 0) {
     throw new Error("Ciphertext must be a non-empty string");
   }

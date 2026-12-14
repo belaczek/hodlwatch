@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import Chart, { formatYAxisValue } from "@/components/Chart";
 
 describe("Chart", () => {
@@ -12,9 +12,7 @@ describe("Chart", () => {
   });
 
   it("renders safely with undefined or empty data", () => {
-    const { container, rerender } = render(
-      <Chart chartData={undefined} quoteSymbol="USD" />,
-    );
+    const { container, rerender } = render(<Chart chartData={undefined} quoteSymbol="USD" />);
     expect(container).toBeTruthy();
 
     rerender(<Chart chartData={[]} quoteSymbol="USD" />);

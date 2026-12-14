@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { ExchangeConfig } from "@/lib/exchangeApiService";
 
 const mocks = vi.hoisted(() => {
@@ -81,9 +81,7 @@ describe("exchangeApiService", () => {
   it("lists only exchanges with privateAPI and fetchBalance", () => {
     const service = getExchangeApiService();
 
-    expect(service.getExchangesList()).toEqual([
-      { id: "good", name: "Good Exchange" },
-    ]);
+    expect(service.getExchangesList()).toEqual([{ id: "good", name: "Good Exchange" }]);
   });
 
   it("returns instances for supported exchanges and rejects invalid or prototype ids", () => {
@@ -125,15 +123,9 @@ describe("exchangeApiService", () => {
       uid: false,
       password: false,
     };
-    expect(service.getExchangeRequiredCredentialsList()).toEqual(
-      defaultCredentials,
-    );
-    expect(service.getExchangeRequiredCredentialsList("missing")).toEqual(
-      defaultCredentials,
-    );
-    expect(service.getExchangeRequiredCredentialsList("__proto__")).toEqual(
-      defaultCredentials,
-    );
+    expect(service.getExchangeRequiredCredentialsList()).toEqual(defaultCredentials);
+    expect(service.getExchangeRequiredCredentialsList("missing")).toEqual(defaultCredentials);
+    expect(service.getExchangeRequiredCredentialsList("__proto__")).toEqual(defaultCredentials);
   });
 
   it("omits false, null, undefined, and empty proxies before calling ccxt", () => {
@@ -294,8 +286,6 @@ describe("exchangeApiService", () => {
   it("loads the real ccxt default export in Vitest", async () => {
     const actual = await vi.importActual<{ default: unknown }>("ccxt");
     expect(actual.default).toBeDefined();
-    expect(typeof (actual.default as { exchanges?: unknown }).exchanges).toBe(
-      "object",
-    );
+    expect(typeof (actual.default as { exchanges?: unknown }).exchanges).toBe("object");
   });
 });

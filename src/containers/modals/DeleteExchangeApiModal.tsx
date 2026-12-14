@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import ModalWrapper from "./ModalWrapper";
 
@@ -52,8 +50,7 @@ export default function DeleteExchangeApiModal({
           </svg>
         </div>
         <p className="mb-6 leading-relaxed font-semibold text-slate-800">
-          Are you sure you want to delete <strong>{exchangeName}</strong> with
-          all its data?
+          Are you sure you want to delete <strong>{exchangeName}</strong> with all its data?
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button

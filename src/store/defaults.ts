@@ -1,8 +1,4 @@
-import {
-  DEFAULT_PROXY_URL,
-  DEFAULT_QUOTE_SYMBOL,
-  TF_1M,
-} from "@/lib/constants";
+import { DEFAULT_PROXY_URL, DEFAULT_QUOTE_SYMBOL, TF_1M } from "@/lib/constants";
 import type {
   ApiKeysState,
   CoreState,

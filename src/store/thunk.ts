@@ -1,8 +1,4 @@
-import type {
-  ThunkAction,
-  ThunkDispatch,
-  UnknownAction,
-} from "@reduxjs/toolkit";
+import type { ThunkAction, ThunkDispatch, UnknownAction } from "@reduxjs/toolkit";
 import type { RootState } from "@/lib/types";
 
 export type AppThunk<ReturnType = void> = ThunkAction<

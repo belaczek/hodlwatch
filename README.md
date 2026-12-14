@@ -9,7 +9,7 @@ The app stores all of your data in browser `localStorage`. API keys only leave y
 - Stacked portfolio value chart with multiple timeframes (1D, 1W, 1M, 6M, 1Y, 2Y)
 - Automatic balance import from 100+ exchanges via [ccxt](https://github.com/ccxt/ccxt)
 - Current and historical prices from [CryptoCompare](https://min-api.cryptocompare.com/)
-- Filter by exchange or coin, performant stacked chart, portfolio stats
+- Filter by exchange or coin, intuitive stacked chart, portfolio stats
 - Multiple quote currencies (USD, EUR, GBP, CHF, CZK)
 - Encrypted import/export of exchange credentials
 - Private, client-side storage with no backend
@@ -18,22 +18,23 @@ The app stores all of your data in browser `localStorage`. API keys only leave y
 
 - Node.js 26 (see `.nvmrc`)
 - pnpm 12
-- Next.js 16 App Router with static export
+- [Vite+](https://viteplus.dev/) via the `vp` CLI for dev, build, preview, checks, tests, formatting and staged-file hooks
 - React 19
-- TypeScript 6 in strict mode
+- TypeScript 7 in strict mode
+- [TanStack Router](https://tanstack.com/router) for SPA routing
 - Redux Toolkit 2 + React-Redux 9
-- Tailwind CSS 4
+- Tailwind CSS 4 with the Vite plugin
 - Recharts 3
 - ccxt 4, native `fetch`, big.js 7, date-fns 4, sonner
-- Vitest 5 + Testing Library, Playwright
-- ESLint 10 flat config + Prettier 3
+- Vitest (bundled with Vite+), Testing Library, Playwright
+- Oxlint and Oxfmt (via `vp check`) replacing ESLint and Prettier
 
 ## Requirements
 
 - [Node.js 26](https://nodejs.org/) (latest LTS)
 - [pnpm 12](https://pnpm.io/)
 
-Node 26 is the latest LTS at the time of this modernization. The repo includes `.nvmrc` and `.node-version` so version managers pick the right runtime.
+Node 26 is the latest LTS at the time of this modernization. The repo includes `.nvmrc` and `.node-version` so version managers pick the right runtime. `vite-plus` is installed as a project-local dependency, so every `vp` command runs through `pnpm exec vp` or the package scripts.
 
 ## How to run locally
 
@@ -41,16 +42,22 @@ Node 26 is the latest LTS at the time of this modernization. The repo includes `
 # 1. install dependencies
 pnpm install
 
-# 2. start the dev server
-pnpm dev
+# 2. start the Vite dev server
+pnpm dev                # or: pnpm exec vp dev
 
-# 3. build the static site (outputs to out/)
-pnpm build
+# 3. run format, lint and TypeScript checks
+pnpm check              # or: pnpm exec vp check
 
-# 4. preview the exported site
-pnpm start
+# 4. run unit tests
+pnpm test               # or: pnpm exec vp test
 
-# 5. (optional) run the hardened local CORS proxy
+# 5. build the static SPA (outputs to dist/)
+pnpm build              # or: pnpm exec vp build
+
+# 6. preview the production build
+pnpm start              # or: pnpm exec vp preview
+
+# 7. (optional) run the hardened local CORS proxy
 pnpm cors-server
 ```
 
@@ -80,12 +87,11 @@ Security defaults:
 ## Testing and verification
 
 ```sh
-pnpm test          # Vitest unit/component tests
+pnpm check         # Oxfmt + Oxlint + type checks via vp
+pnpm test          # Vitest via vp
 pnpm test:coverage # coverage report
-pnpm test:e2e      # Playwright end-to-end tests against the static export
-pnpm typecheck     # TypeScript strict check
-pnpm lint          # ESLint
-pnpm format:check  # Prettier check
+pnpm test:e2e      # Playwright end-to-end tests against the production build
+pnpm typecheck     # TypeScript 7 strict check
 ```
 
 The E2E suite mocks exchange and price API responses so it runs offline and never uses real credentials.
@@ -98,14 +104,17 @@ The E2E suite mocks exchange and price API responses so it runs offline and neve
 - Export accepts an optional passphrase for stronger protection; set one whenever you share or back up an export string.
 - Credentials and balances are never logged to the console.
 - The local CORS proxy blocks SSRF targets and refuses plain HTTP targets.
-- A Content-Security-Policy meta tag is placed ahead of the bootstrap scripts at build time, together with a `no-referrer` policy and external-link `noopener noreferrer` protections. GitHub Pages cannot send custom headers, so meta CSP limitations (for example `frame-ancestors` / `X-Frame-Options`) remain; add response headers at your host if it supports them.
+- A Content-Security-Policy meta tag is first in `index.html`, alongside a `no-referrer` policy and `noopener noreferrer` on external links. GitHub Pages cannot send custom HTTP headers, so `frame-ancestors` / `X-Frame-Options` must be added at a host that supports them.
 - Because `localStorage` is readable by scripts on the same origin, avoid installing untrusted browser extensions and keep the app updated. Encrypt exports with care.
 
 ## Architecture
 
 ```
+index.html      Vite HTML entry (CSP, metadata, icons)
 src/
-  app/          Next.js App Router pages, layout, global styles
+  main.tsx      React entry point
+  router.tsx    TanStack Router route tree
+  pages/        Route components (intro and main screen)
   components/   Presentational React components
   containers/   Connected components and modals
   hooks/        React hooks (lazy exchange service)
@@ -113,15 +122,22 @@ src/
   store/        Redux Toolkit slices, thunks, selectors, persistence
   tests/        Vitest setup
 e2e/            Playwright browser tests
-scripts/        Hardened local CORS proxy
+scripts/        Hardened local CORS proxy and static build post-processing
 ```
 
 All user data is stored under the `localStorage` key `state`. Existing data from older versions is migrated automatically.
 
+## Tooling notes
+
+- `vite.config.ts` holds the single Vite+ configuration for Vite plugins, Vitest, Oxlint, Oxfmt and staged-file checks.
+- `pnpm check` runs Oxfmt formatting checks, Oxlint linting (with type-aware rules) and type checks. Use `pnpm exec vp check --fix` to format and apply safe lint fixes.
+- `pnpm exec vp staged` runs the staged-file check configured in `vite.config.ts`; `.vite-hooks/pre-commit` invokes it after `vp config`.
+- `scripts/post-build.mjs` copies the built SPA shell to `dist/app/index.html` and `dist/404.html` for GitHub Pages deep links and verifies `.nojekyll` and `CNAME` are present.
+
 ## Deployment
 
-The GitHub Actions workflow in `.github/workflows/build.yml` runs lint, typecheck, unit tests, build and Playwright end-to-end tests on pushes and pull requests. Pushes to `master` deploy the static `out/` directory to the `gh-pages` branch. The static export assumes the custom domain at the site root (`public/CNAME` contains `hodl.watch`); forks served from a project subpath need to adjust `basePath`/`assetPrefix` and the CNAME accordingly.
+The GitHub Actions workflow in `.github/workflows/build.yml` runs `pnpm check`, TypeScript type checking, unit tests, build and Playwright end-to-end tests on pushes and pull requests. Pushes to `master` deploy the static `dist/` directory to the `gh-pages` branch. The export assumes root deployment on the custom domain from `public/CNAME` (`hodl.watch`); forks using GitHub project pages need to adjust `base` in `vite.config.ts` and the CNAME.
 
-Built with React, Next.js, Redux Toolkit, ccxt, Recharts and CryptoCompare.
+Built with React, Vite+, TanStack Router, Redux Toolkit, ccxt, Recharts and CryptoCompare.
 
 ### Keep calm and hodl!

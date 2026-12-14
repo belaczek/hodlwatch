@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 import { encrypt, decrypt } from "@/lib/crypto";
 import {
   clearStorage,
@@ -116,9 +116,7 @@ describe("localStorage", () => {
     const legacyExport =
       "U2FsdGVkX18AESIzRFVmd71AdGJoT26TTV4Am9vwlaQ314ksGsFSJMBy7sX0M52/Yl+MSeTQnez65mM//NeHhzeCj97DnlQXwUM2sFLY+DZcVgmg39FqjPSJgSPdzOLIlGQTQR7mbZfeJgytPPRTUw==";
 
-    await expect(
-      importStoreData(legacyExport, "legacy-passphrase"),
-    ).resolves.toBe(true);
+    await expect(importStoreData(legacyExport, "legacy-passphrase")).resolves.toBe(true);
     expect(loadState()).toEqual({
       core: getInitializedCoreState(),
       apiKeys: {

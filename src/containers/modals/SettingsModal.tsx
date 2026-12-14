@@ -1,5 +1,3 @@
-"use client";
-
 import type { ChangeEvent } from "react";
 import ModalWrapper from "./ModalWrapper";
 import ImportExportFormContainer from "@/containers/ImportExportFormContainer";
@@ -39,9 +37,7 @@ export default function SettingsModal({ closeModal }: SettingsModalProps) {
   return (
     <ModalWrapper onClose={closeModal} label="Settings">
       <div className="space-y-6 text-left">
-        <h2 className="pr-8 text-xl font-semibold tracking-tight text-slate-900">
-          settings
-        </h2>
+        <h2 className="pr-8 text-xl font-semibold tracking-tight text-slate-900">settings</h2>
 
         <div>
           <label
@@ -68,9 +64,7 @@ export default function SettingsModal({ closeModal }: SettingsModalProps) {
         <ImportExportFormContainer />
 
         <div className="border-t border-slate-200 pt-5">
-          <span className="mb-2 block text-sm font-medium text-slate-700">
-            reset App
-          </span>
+          <span className="mb-2 block text-sm font-medium text-slate-700">reset App</span>
           <button
             type="button"
             onClick={openResetModal}

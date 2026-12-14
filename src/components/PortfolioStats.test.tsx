@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import PortfolioStats from "@/components/PortfolioStats";
 import { TF_1M } from "@/lib/constants";
 
@@ -26,9 +26,7 @@ describe("PortfolioStats", () => {
     expect(screen.getByText("30 days change")).toBeInTheDocument();
     expect(screen.getByText("+2.5 %")).toBeInTheDocument();
     expect(screen.getByText("+500 USD")).toBeInTheDocument();
-    expect(screen.getByText("+2.5 %").parentElement).toHaveClass(
-      "text-emerald-700",
-    );
+    expect(screen.getByText("+2.5 %").parentElement).toHaveClass("text-emerald-700");
   });
 
   it("uses danger color and omits detail blocks when no filter is active", () => {

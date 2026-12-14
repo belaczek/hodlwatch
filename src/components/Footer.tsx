@@ -8,8 +8,7 @@ export default function Footer() {
     <footer className="border-t border-slate-200 bg-white/70">
       <div className="mx-auto max-w-7xl px-4 py-6 text-center text-sm leading-relaxed text-slate-500 sm:px-6 lg:px-8">
         <p>
-          <strong className="font-semibold text-slate-700">{APP_NAME}</strong>{" "}
-          made by{" "}
+          <strong className="font-semibold text-slate-700">{APP_NAME}</strong> made by{" "}
           <a
             href="https://tomasbelada.com"
             target="_blank"

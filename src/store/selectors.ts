@@ -1,11 +1,5 @@
 import { createSelector } from "@reduxjs/toolkit";
-import {
-  absoluteChange,
-  multiply,
-  percentageChange,
-  roundValue,
-  sum,
-} from "@/lib/calcFloat";
+import { absoluteChange, multiply, percentageChange, roundValue, sum } from "@/lib/calcFloat";
 import type {
   CurrentPriceData,
   ExchangeInfo,
@@ -17,10 +11,7 @@ import { apiKeysSelector } from "@/store/modules/apiKeys";
 import { activeExchangeFilterIdSelector } from "@/store/modules/core";
 import { exchangesListSelector } from "@/store/modules/exchanges";
 import { portfolioSymbolsSelector } from "@/store/modules/portfolio";
-import {
-  currentPriceDataStateSelector,
-  histoDataStateSelector,
-} from "@/store/modules/priceData";
+import { currentPriceDataStateSelector, histoDataStateSelector } from "@/store/modules/priceData";
 
 type SymbolAmounts = Record<string, number>;
 
@@ -41,12 +32,8 @@ const calculateTotalValue = (
   }
   let total = 0;
   for (const key of symbolKeys) {
-    const amount = Object.prototype.hasOwnProperty.call(symbols, key)
-      ? (symbols[key] ?? 0)
-      : 0;
-    const price = Object.prototype.hasOwnProperty.call(prices, key)
-      ? (prices[key] ?? 0)
-      : 0;
+    const amount = Object.prototype.hasOwnProperty.call(symbols, key) ? (symbols[key] ?? 0) : 0;
+    const price = Object.prototype.hasOwnProperty.call(prices, key) ? (prices[key] ?? 0) : 0;
     total = sum(total, multiply(amount, price));
   }
   return total;
@@ -57,9 +44,7 @@ const getHistoPoint = (
   key: string,
   index: number,
 ): HistoPricePoint | undefined => {
-  const series = Object.prototype.hasOwnProperty.call(histoData, key)
-    ? histoData[key]
-    : undefined;
+  const series = Object.prototype.hasOwnProperty.call(histoData, key) ? histoData[key] : undefined;
   if (!Array.isArray(series)) {
     return undefined;
   }
@@ -98,9 +83,7 @@ const mergeAllHistoData = (
   if (!Array.isArray(historyLength)) {
     return [];
   }
-  return historyLength.map((_, index) =>
-    mergeHistoData(histoData, index, priceTransform),
-  );
+  return historyLength.map((_, index) => mergeHistoData(histoData, index, priceTransform));
 };
 
 /**
@@ -136,16 +119,12 @@ export const unusedExchangesListSelector = createSelector(
 /**
  * Get detail of an exchange used for filtering.
  */
-export const activeExchangeFilterSelector = (
-  state: RootState,
-): ExchangeInfo | undefined => {
+export const activeExchangeFilterSelector = (state: RootState): ExchangeInfo | undefined => {
   const exchangeId = activeExchangeFilterIdSelector(state);
   if (!exchangeId) {
     return undefined;
   }
-  return exchangesListSelector(state).find(
-    (exchange) => exchange.id === exchangeId,
-  );
+  return exchangesListSelector(state).find((exchange) => exchange.id === exchangeId);
 };
 
 /**
@@ -199,10 +178,7 @@ export const currentPriceDataSelector = ({
     },
   );
 
-const parseHistoDataToChartData = (
-  histoPrices: HistoData,
-  symbols: SymbolAmounts,
-) => {
+const parseHistoDataToChartData = (histoPrices: HistoData, symbols: SymbolAmounts) => {
   if (Object.keys(histoPrices).length === 0) {
     return undefined;
   }
@@ -211,9 +187,7 @@ const parseHistoDataToChartData = (
   }
 
   return mergeAllHistoData(histoPrices, (price, key) => {
-    const amount = Object.prototype.hasOwnProperty.call(symbols, key)
-      ? (symbols[key] ?? 0)
-      : 0;
+    const amount = Object.prototype.hasOwnProperty.call(symbols, key) ? (symbols[key] ?? 0) : 0;
     const marketValue = multiply(price ?? 0, amount);
     return roundValue(marketValue);
   });
@@ -270,10 +244,7 @@ export const portfolioPerformanceSelector = ({
       const histoPrices = mergeHistoData(histoData, 0);
 
       const histoTotalValue = calculateTotalValue(histoPrices, symbolAmounts);
-      const currentTotalValue = calculateTotalValue(
-        currentPriceData,
-        symbolAmounts,
-      );
+      const currentTotalValue = calculateTotalValue(currentPriceData, symbolAmounts);
 
       return {
         absolute: absoluteChange(histoTotalValue, currentTotalValue),

@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createSelector } from "@reduxjs/toolkit";
 import { toast } from "sonner";
@@ -25,11 +23,7 @@ interface ExchangeRow {
 }
 
 const selectExchangeRows = createSelector(
-  [
-    savedExchangesListSelector,
-    portfolioStateSelector,
-    currentPriceDataStateSelector,
-  ],
+  [savedExchangesListSelector, portfolioStateSelector, currentPriceDataStateSelector],
   (savedExchanges, portfolio, currentPrices): ExchangeRow[] =>
     savedExchanges.map((item) => {
       const id = typeof item.id === "string" ? item.id : undefined;
@@ -37,8 +31,7 @@ const selectExchangeRows = createSelector(
       const portfolioData = id ? portfolio[id] : undefined;
       const marketValue = roundValue(
         Object.entries(portfolioData?.data ?? {}).reduce(
-          (total, [symbol, amount]) =>
-            sum(total, multiply(amount, currentPrices[symbol] ?? 0)),
+          (total, [symbol, amount]) => sum(total, multiply(amount, currentPrices[symbol] ?? 0)),
           0,
         ),
       );
@@ -63,17 +56,11 @@ export default function ExchangesListContainer() {
   const requestedExchangeListRef = useRef(false);
 
   useEffect(() => {
-    if (
-      showExchangeForm &&
-      exchangesList.length === 0 &&
-      !requestedExchangeListRef.current
-    ) {
+    if (showExchangeForm && exchangesList.length === 0 && !requestedExchangeListRef.current) {
       requestedExchangeListRef.current = true;
       void dispatch(initExchangesList()).catch(() => {
         requestedExchangeListRef.current = false;
-        toast.error(
-          "Failed to load exchange list. Check your connection and reopen the form.",
-        );
+        toast.error("Failed to load exchange list. Check your connection and reopen the form.");
       });
     }
   }, [showExchangeForm, exchangesList.length, dispatch]);
@@ -106,9 +93,7 @@ export default function ExchangesListContainer() {
 
   const handleRefresh = useCallback(() => {
     void dispatch(fetchInitData()).catch(() => {
-      toast.error(
-        "Failed to refresh data. Check your connection and try again.",
-      );
+      toast.error("Failed to refresh data. Check your connection and try again.");
     });
   }, [dispatch]);
 
@@ -159,9 +144,7 @@ export default function ExchangesListContainer() {
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() =>
-                            exchange.id && handleSetFilter(exchange.id)
-                          }
+                          onClick={() => exchange.id && handleSetFilter(exchange.id)}
                           className="rounded text-base font-semibold text-blue-600 hover:text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                         >
                           {exchange.name}
@@ -169,9 +152,7 @@ export default function ExchangesListContainer() {
                         {exchange.portfolioLoading && <Spinner />}
                       </div>
                       {exchange.portfolioError ? (
-                        <p className="mt-1 text-sm text-red-600">
-                          failed to fetch portfolio data
-                        </p>
+                        <p className="mt-1 text-sm text-red-600">failed to fetch portfolio data</p>
                       ) : null}
                     </td>
                     <td className="py-3 text-right align-middle whitespace-nowrap text-slate-700">

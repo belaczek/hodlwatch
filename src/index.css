@@ -2,9 +2,9 @@
 
 @theme {
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol";
 }
 
 :root {
@@ -26,16 +26,8 @@ body {
 .intro-backdrop {
   background-color: #f8fafc;
   background-image:
-    radial-gradient(
-      ellipse 70% 55% at 50% 0%,
-      rgb(16 185 129 / 0.14),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 50% 40% at 85% 100%,
-      rgb(56 189 248 / 0.1),
-      transparent 70%
-    );
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgb(16 185 129 / 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 100%, rgb(56 189 248 / 0.1), transparent 70%);
 }
 
 @keyframes fade-in {

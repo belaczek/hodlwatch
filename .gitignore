@@ -7,10 +7,9 @@ node_modules
 /test-results
 /blob-report
 
-# next.js
-/.next/
-/out/
-/next-env.d.ts
+# production
+/dist/
+.vite-hooks/_
 
 # misc
 .DS_Store
@@ -35,4 +34,3 @@ yarn-error.log*
 jsconfig.json
 typings.json
 typings/
-.husky/_

@@ -1,9 +1,5 @@
-import { describe, expect, it } from "vitest";
-import {
-  isValidProxyUrl,
-  normalizeProxyUrl,
-  sanitizeProxyUrl,
-} from "@/lib/proxyUrl";
+import { describe, expect, it } from "vite-plus/test";
+import { isValidProxyUrl, normalizeProxyUrl, sanitizeProxyUrl } from "@/lib/proxyUrl";
 
 describe("proxyUrl", () => {
   it("accepts https proxy URLs", () => {
@@ -27,18 +23,12 @@ describe("proxyUrl", () => {
   });
 
   it("normalizes trailing slashes for ccxt", () => {
-    expect(normalizeProxyUrl("https://proxy.example.com")).toBe(
-      "https://proxy.example.com/",
-    );
-    expect(normalizeProxyUrl(" https://proxy.example.com/ ")).toBe(
-      "https://proxy.example.com/",
-    );
+    expect(normalizeProxyUrl("https://proxy.example.com")).toBe("https://proxy.example.com/");
+    expect(normalizeProxyUrl(" https://proxy.example.com/ ")).toBe("https://proxy.example.com/");
   });
 
   it("sanitizes untrusted values", () => {
-    expect(sanitizeProxyUrl("https://proxy.example.com")).toBe(
-      "https://proxy.example.com/",
-    );
+    expect(sanitizeProxyUrl("https://proxy.example.com")).toBe("https://proxy.example.com/");
     expect(sanitizeProxyUrl("http://insecure.example.com/")).toBeUndefined();
     expect(sanitizeProxyUrl(false)).toBeUndefined();
     expect(sanitizeProxyUrl({})).toBeUndefined();

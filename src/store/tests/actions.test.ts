@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { DEFAULT_PROXY_URL, TF_1M } from "@/lib/constants";
 import type { RootState } from "@/lib/types";
 import {
@@ -9,10 +9,7 @@ import {
 } from "@/store/actions";
 import { makeStore } from "@/store/configureStore";
 import { initExchangesList } from "@/store/modules/exchanges";
-import {
-  fetchCurrentPriceData,
-  fetchHistoData,
-} from "@/store/modules/priceData";
+import { fetchCurrentPriceData, fetchHistoData } from "@/store/modules/priceData";
 
 const toastMock = vi.hoisted(() => ({
   success: vi.fn(),
@@ -28,9 +25,7 @@ const exchangeServiceMock = vi.hoisted(() => ({
   getExchangeRequiredCredentialsList: vi.fn(),
 }));
 
-const getExchangeApiServiceMock = vi.hoisted(() =>
-  vi.fn(() => exchangeServiceMock),
-);
+const getExchangeApiServiceMock = vi.hoisted(() => vi.fn(() => exchangeServiceMock));
 
 const priceDataServiceMock = vi.hoisted(() => ({
   fetchOHLCV: vi.fn(),
@@ -100,17 +95,16 @@ describe("fetchInitData", () => {
 
     expect(getExchangeApiServiceMock).toHaveBeenCalled();
     expect(exchangeServiceMock.getExchangesList).toHaveBeenCalledTimes(1);
-    expect(
-      exchangeServiceMock.fetchExchangeAccountBalance,
-    ).toHaveBeenCalledWith(
+    expect(exchangeServiceMock.fetchExchangeAccountBalance).toHaveBeenCalledWith(
       "coinmate",
       expect.objectContaining({
         apiKey: "key",
         secret: "secret",
       }),
     );
-    const passedCredentials = exchangeServiceMock.fetchExchangeAccountBalance
-      .mock.calls[0]?.[1] as Record<string, unknown> | undefined;
+    const passedCredentials = exchangeServiceMock.fetchExchangeAccountBalance.mock.calls[0]?.[1] as
+      | Record<string, unknown>
+      | undefined;
     expect(passedCredentials).not.toHaveProperty("exchangeId");
     expect(priceDataServiceMock.fetchCurrentPrice).toHaveBeenCalledWith({
       quoteSymbol: "USD",
@@ -140,9 +134,7 @@ describe("fetchInitData", () => {
       throw new Error("exchange failure");
     });
 
-    await expect(store.dispatch(initExchangesList())).rejects.toThrow(
-      "exchange failure",
-    );
+    await expect(store.dispatch(initExchangesList())).rejects.toThrow("exchange failure");
     expect(store.getState().exchanges.error).toBeInstanceOf(Error);
     expect(store.getState().exchanges.loading).toBe(false);
   });
@@ -159,9 +151,7 @@ describe("saveApiCredentials", () => {
 
     expect(store.getState()).toEqual(before);
     expect(toastMock.success).not.toHaveBeenCalled();
-    expect(
-      exchangeServiceMock.fetchExchangeAccountBalance,
-    ).not.toHaveBeenCalled();
+    expect(exchangeServiceMock.fetchExchangeAccountBalance).not.toHaveBeenCalled();
     expect(priceDataServiceMock.fetchCurrentPrice).not.toHaveBeenCalled();
   });
 
@@ -187,9 +177,7 @@ describe("saveApiCredentials", () => {
       password: undefined,
       proxy: "https://proxy.example/",
     });
-    expect(
-      exchangeServiceMock.fetchExchangeAccountBalance,
-    ).toHaveBeenCalledWith(
+    expect(exchangeServiceMock.fetchExchangeAccountBalance).toHaveBeenCalledWith(
       "coinmate",
       expect.objectContaining({
         apiKey: "key",
@@ -214,12 +202,8 @@ describe("saveApiCredentials", () => {
         data: [{ id: "coinmate", name: "CoinMate" }],
       },
     });
-    const consoleErrorSpy = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => undefined);
-    exchangeServiceMock.fetchExchangeAccountBalance.mockRejectedValue(
-      new Error("network down"),
-    );
+    const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    exchangeServiceMock.fetchExchangeAccountBalance.mockRejectedValue(new Error("network down"));
 
     await store.dispatch(
       saveApiCredentials({
@@ -230,9 +214,7 @@ describe("saveApiCredentials", () => {
     );
 
     expect(toastMock.success).toHaveBeenCalledWith("Api credentials saved");
-    expect(toastMock.error).toHaveBeenCalledWith(
-      "Failed to fetch data from CoinMate",
-    );
+    expect(toastMock.error).toHaveBeenCalledWith("Failed to fetch data from CoinMate");
     expect(consoleErrorSpy).not.toHaveBeenCalled();
     const portfolio = store.getState().portfolio.coinmate;
     expect(portfolio?.data).toEqual({});
@@ -268,9 +250,7 @@ describe("saveApiCredentials", () => {
       }),
     );
 
-    expect(
-      exchangeServiceMock.fetchExchangeAccountBalance,
-    ).toHaveBeenCalledWith(
+    expect(exchangeServiceMock.fetchExchangeAccountBalance).toHaveBeenCalledWith(
       "coinmate",
       expect.objectContaining({ proxy: DEFAULT_PROXY_URL }),
     );
@@ -363,9 +343,7 @@ describe("deleteApiKeys", () => {
       quoteSymbol: "USD",
       baseSymbols: [],
     });
-    expect(toastMock.warning).toHaveBeenCalledWith(
-      "Exchange successfully removed",
-    );
+    expect(toastMock.warning).toHaveBeenCalledWith("Exchange successfully removed");
   });
 
   test("ignores empty exchange id", async () => {
@@ -391,9 +369,7 @@ describe("priceData thunk failures", () => {
         },
       },
     });
-    priceDataServiceMock.fetchCurrentPrice.mockRejectedValue(
-      new Error("price failure"),
-    );
+    priceDataServiceMock.fetchCurrentPrice.mockRejectedValue(new Error("price failure"));
 
     await store.dispatch(fetchCurrentPriceData());
 
@@ -401,9 +377,7 @@ describe("priceData thunk failures", () => {
       "Failed to fetch current price data. Check console for more details",
     );
     expect(store.getState().priceData.currentPriceDataLoading).toBe(false);
-    expect(store.getState().priceData.currentPriceDataError).toBeInstanceOf(
-      Error,
-    );
+    expect(store.getState().priceData.currentPriceDataError).toBeInstanceOf(Error);
   });
 
   test("histo failure toasts exact message and stores error", async () => {
@@ -419,9 +393,7 @@ describe("priceData thunk failures", () => {
         },
       },
     });
-    priceDataServiceMock.fetchOHLCV.mockRejectedValue(
-      new Error("histo failure"),
-    );
+    priceDataServiceMock.fetchOHLCV.mockRejectedValue(new Error("histo failure"));
 
     await store.dispatch(fetchHistoData());
 

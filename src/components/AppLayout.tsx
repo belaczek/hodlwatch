@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 import NavbarContainer from "@/containers/NavbarContainer";

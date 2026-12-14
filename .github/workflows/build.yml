@@ -36,10 +36,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint
-        run: pnpm lint
+      - name: Check (format, lint, typecheck)
+        run: pnpm check
 
-      - name: Typecheck
+      - name: Typecheck (TypeScript 7)
         run: pnpm typecheck
 
       - name: Test
@@ -57,8 +57,8 @@ jobs:
       - name: Upload build output
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: out
-          path: out
+          name: dist
+          path: dist
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
@@ -77,16 +77,16 @@ jobs:
       - name: Download build output
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: out
-          path: out
+          name: dist
+          path: dist
 
       - name: Ensure .nojekyll exists
-        run: touch out/.nojekyll
+        run: touch dist/.nojekyll
 
       - name: Deploy to gh-pages
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
-          folder: out
+          folder: dist
           branch: gh-pages
           clean: true
           token: ${{ secrets.GITHUB_TOKEN }}

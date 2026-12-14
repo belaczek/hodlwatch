@@ -29,9 +29,8 @@ export const openModal = (modalType: ModalType | null, props?: ModalProps) =>
 
 export const closeModal = hideModal;
 
-export const modalTypeSelector = (
-  state: Partial<Pick<RootState, "modals">>,
-): ModalType | null => state.modals?.modalType ?? null;
+export const modalTypeSelector = (state: Partial<Pick<RootState, "modals">>): ModalType | null =>
+  state.modals?.modalType ?? null;
 
 export const modalPropsSelector = (
   state: Partial<Pick<RootState, "modals">>,
