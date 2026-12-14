@@ -39,6 +39,7 @@ const makeTestStore = () =>
     core: {
       init: true,
       serviceWorkerUpdated: false,
+      mode: "live",
       exchangeFilterId: null,
       symbolFilterId: null,
       quoteSymbol: "USD",

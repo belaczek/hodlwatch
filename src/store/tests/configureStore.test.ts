@@ -11,7 +11,7 @@ import { clearStorage, loadState, saveState } from "@/lib/localStorage";
 import { resumePersistence, suspendPersistence } from "@/lib/persistence";
 import { makeStore, migratePersistedState } from "@/store/configureStore";
 import { setExchangeCredentials } from "@/store/modules/apiKeys";
-import { setAppInitialized, setQuoteCurrency } from "@/store/modules/core";
+import { setAppInitialized, setQuoteCurrency, startDemoMode } from "@/store/modules/core";
 
 afterEach(() => {
   resumePersistence();
@@ -48,6 +48,7 @@ describe("persisted state migration", () => {
     expect(state.core).toEqual({
       init: true,
       serviceWorkerUpdated: false,
+      mode: "live",
       exchangeFilterId: null,
       symbolFilterId: null,
       quoteSymbol: "EUR",
@@ -153,6 +154,17 @@ describe("persisted state migration", () => {
     });
   });
 
+  test("sanitizes the data mode, defaulting invalid values to live", () => {
+    const demo = migratePersistedState({ core: { init: true, mode: "demo" } });
+    expect(demo.core.mode).toBe("demo");
+
+    const invalid = migratePersistedState({ core: { init: true, mode: "NOPE" } });
+    expect(invalid.core.mode).toBe("live");
+
+    const missing = migratePersistedState({ core: { init: true } });
+    expect(missing.core.mode).toBe("live");
+  });
+
   test("accepts the plain imported apiKeys map shape and drops extra fields", () => {
     const state = migratePersistedState({
       core: { init: true },
@@ -241,6 +253,7 @@ describe("persisted state migration", () => {
       core: {
         init: true,
         serviceWorkerUpdated: false,
+        mode: "live",
         exchangeFilterId: null,
         symbolFilterId: null,
         quoteSymbol: "CZK",
@@ -281,7 +294,7 @@ describe("persistence subscription", () => {
     expect(Object.keys(persisted).sort()).toEqual(
       ["apiKeys", "core", "portfolio", "priceData"].sort(),
     );
-    expect(persisted.core).toEqual({ init: true, quoteSymbol: "EUR" });
+    expect(persisted.core).toEqual({ init: true, quoteSymbol: "EUR", mode: "live" });
     expect(persisted.priceData).toEqual({ timeframe: TF_1D });
     expect(persisted.apiKeys).toEqual({
       useGlobalApiProxy: false,
@@ -336,6 +349,16 @@ describe("persistence subscription", () => {
     vi.advanceTimersByTime(500);
 
     expect(loadState()).toBeUndefined();
+  });
+
+  test("persists demo mode in core", () => {
+    vi.useFakeTimers();
+    const store = makeStore();
+    store.dispatch(startDemoMode());
+    vi.advanceTimersByTime(500);
+
+    const persisted = loadState() as { core: { mode: string } };
+    expect(persisted.core.mode).toBe("demo");
   });
 
   test("TIME_FRAMES contains only the supported persisted timeframes", () => {

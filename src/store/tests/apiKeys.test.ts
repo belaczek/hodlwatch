@@ -6,6 +6,7 @@ import reducer, {
   activeProxySelector,
   apiKeysByIdSelector,
   apiKeysSelector,
+  clearApiKeys,
   deleteExchangeCredentials,
   parseProxySettings,
   proxySettingsSelector,
@@ -75,6 +76,23 @@ describe("apiKeys actions", () => {
     const proxy = "http://bla.com";
     const state = reducer(initialState, setProxyUrl(proxy));
     expect(state).toHaveProperty("globalProxyUrl", proxy);
+  });
+
+  test("clearApiKeys resets to the initial state keeping proxy defaults", () => {
+    let state = reducer(
+      initialState,
+      setExchangeCredentials({
+        exchangeId: "coinmate",
+        apiKey: "key",
+        secret: "secret",
+      }),
+    );
+    state = reducer(state, setProxyUrl("http://custom.example/"));
+    state = reducer(state, toggleProxySettings());
+
+    state = reducer(state, clearApiKeys());
+
+    expect(state).toEqual(initialState);
   });
 
   test("deleteExchangeCredentials thunk deletes credentials and portfolio data", () => {

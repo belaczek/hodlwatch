@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vite-plus/test";
-import type { RootState } from "@/lib/types";
+import type { PortfolioState, RootState } from "@/lib/types";
 import reducer, {
   portfolioStateSelector,
   portfolioSymbolsSelector,
+  replacePortfolio,
 } from "@/store/modules/portfolio";
 
 const initialState = {};
@@ -126,6 +127,33 @@ describe("portfolio actions", () => {
 
     expect(state).toHaveProperty(testExchange.exchangeId);
     expect(state).not.toHaveProperty("testExchange2");
+  });
+
+  test("replacePortfolio replaces the whole portfolio state", () => {
+    let state = reducer(initialState, {
+      type: PORTFOLIO_DATA_SUCCESS,
+      payload: { exchangeId: "stale", data: { BTC: 1 } },
+    });
+
+    const replacement: PortfolioState = {
+      binance: {
+        loading: false,
+        error: null,
+        lastUpdated: 5,
+        data: { BTC: 2 },
+      },
+    };
+    state = reducer(state, replacePortfolio(replacement));
+
+    expect(state).toEqual({
+      binance: {
+        loading: false,
+        error: null,
+        lastUpdated: 5,
+        data: { BTC: 2 },
+      },
+    });
+    expect(state).not.toHaveProperty("stale");
   });
 });
 

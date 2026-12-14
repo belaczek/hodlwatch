@@ -7,7 +7,9 @@ import reducer, {
   activeFilterSelector,
   activeSymbolFilterSelector,
   appStateSelector,
+  dataModeSelector,
   getInitializedCoreState,
+  isDemoModeSelector,
   quoteSymbolSelector,
   resetFilters,
   serviceWorkerIsUpdatedSelector,
@@ -15,12 +17,14 @@ import reducer, {
   setExchangeFilter,
   setQuoteCurrency,
   setSymbolFilter,
+  startDemoMode,
   updateServiceWorker,
 } from "@/store/modules/core";
 
 const initialState: CoreState = {
   init: false,
   serviceWorkerUpdated: false,
+  mode: "live",
   exchangeFilterId: null,
   symbolFilterId: null,
   quoteSymbol: DEFAULT_QUOTE_SYMBOL,
@@ -68,6 +72,17 @@ describe("core actions", () => {
   test("should set quote currency", () => {
     const state = reducer(initialState, setQuoteCurrency("EUR"));
     expect(state).toHaveProperty("quoteSymbol", "EUR");
+  });
+
+  test("startDemoMode initializes, enters demo mode and clears filters", () => {
+    const state = reducer(
+      { ...initialState, exchangeFilterId: "binance", symbolFilterId: "BTC" },
+      startDemoMode(),
+    );
+    expect(state).toHaveProperty("init", true);
+    expect(state).toHaveProperty("mode", "demo");
+    expect(state).toHaveProperty("exchangeFilterId", null);
+    expect(state).toHaveProperty("symbolFilterId", null);
   });
 
   test("should not set invalid quote currency", () => {
@@ -124,5 +139,16 @@ describe("core selectors", () => {
   test("should quote symbol", () => {
     const state = { core: { ...initialState } };
     expect(quoteSymbolSelector(state)).toEqual(DEFAULT_QUOTE_SYMBOL);
+  });
+
+  test("data mode defaults to live", () => {
+    expect(dataModeSelector({ core: initialState })).toBe("live");
+    expect(isDemoModeSelector({ core: initialState })).toBe(false);
+  });
+
+  test("data mode detects demo", () => {
+    const state = { core: { ...initialState, mode: "demo" as const } };
+    expect(dataModeSelector(state)).toBe("demo");
+    expect(isDemoModeSelector(state)).toBe(true);
   });
 });

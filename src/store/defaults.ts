@@ -10,6 +10,7 @@ import type {
 export const initialCoreState: CoreState = {
   init: false,
   serviceWorkerUpdated: false,
+  mode: "live",
   exchangeFilterId: null,
   symbolFilterId: null,
   quoteSymbol: DEFAULT_QUOTE_SYMBOL,

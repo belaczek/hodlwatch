@@ -4,9 +4,11 @@ import {
   type Reducer,
 } from "@reduxjs/toolkit";
 import {
+  DATA_MODES,
   DEFAULT_PROXY_URL,
   QUOTE_SYMBOL_LIST,
   TIME_FRAMES,
+  type DataMode,
   type QuoteSymbol,
   type TimeFrameId,
 } from "@/lib/constants";
@@ -62,6 +64,9 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> => {
 const isQuoteSymbol = (value: unknown): value is QuoteSymbol =>
   typeof value === "string" && (QUOTE_SYMBOL_LIST as readonly string[]).includes(value);
 
+const isDataMode = (value: unknown): value is DataMode =>
+  typeof value === "string" && (DATA_MODES as readonly string[]).includes(value);
+
 const isTimeFrameId = (value: unknown): value is TimeFrameId =>
   typeof value === "string" && Object.prototype.hasOwnProperty.call(TIME_FRAMES, value);
 
@@ -75,6 +80,9 @@ const sanitizeCore = (value: unknown): CoreState => {
   }
   if (isQuoteSymbol(value.quoteSymbol)) {
     result.quoteSymbol = value.quoteSymbol;
+  }
+  if (isDataMode(value.mode)) {
+    result.mode = value.mode;
   }
   return result;
 };
@@ -314,7 +322,7 @@ export const makeStore = (preloadedState?: Partial<RootState>) => {
     } = store.getState();
     saveState({
       portfolio: portfolioState,
-      core: { init: coreState.init, quoteSymbol: coreState.quoteSymbol },
+      core: { init: coreState.init, quoteSymbol: coreState.quoteSymbol, mode: coreState.mode },
       priceData: { timeframe: priceDataState.timeframe },
       apiKeys: apiKeysState,
     });

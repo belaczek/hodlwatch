@@ -11,6 +11,7 @@ const setExchangeCredentialsAction = createAction<ApiCredentials>("SET_EXCHANGE_
 const deleteExchangeCredentialsAction = createAction<string>("DELETE_EXCHANGE_CREDENTIALS");
 const toggleProxySettingsAction = createAction("TOGGLE_PROXY_SETTINGS");
 const setProxyUrlAction = createAction<string>("SET_PROXY_URL");
+const clearApiKeysAction = createAction("CLEAR_API_KEYS");
 
 const apiKeysSlice = createSlice({
   name: "apiKeys",
@@ -18,6 +19,7 @@ const apiKeysSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
+      .addCase(clearApiKeysAction, () => ({ ...initialApiKeysState }))
       .addCase(setExchangeCredentialsAction, (state, action) => {
         const { exchangeId, ...creds } = action.payload;
         if (typeof exchangeId !== "string" || !isSafeKey(exchangeId)) {
@@ -47,6 +49,8 @@ const apiKeysSlice = createSlice({
 });
 
 export default apiKeysSlice.reducer;
+
+export const clearApiKeys = clearApiKeysAction;
 
 export const setExchangeCredentials = (
   creds: ApiCredentials,

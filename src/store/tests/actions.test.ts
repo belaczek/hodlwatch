@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import { DEFAULT_PROXY_URL, TF_1M } from "@/lib/constants";
+import { DEFAULT_PROXY_URL, TF_1D, TF_1M } from "@/lib/constants";
+import { createDemoPortfolio } from "@/lib/demoData";
 import type { RootState } from "@/lib/types";
 import {
   changeQuoteCurrency,
   deleteApiKeys,
   fetchInitData,
   saveApiCredentials,
+  startDemo,
 } from "@/store/actions";
 import { makeStore } from "@/store/configureStore";
 import { initExchangesList } from "@/store/modules/exchanges";
-import { fetchCurrentPriceData, fetchHistoData } from "@/store/modules/priceData";
+import { changeTimeFrame, fetchCurrentPriceData, fetchHistoData } from "@/store/modules/priceData";
 
 const toastMock = vi.hoisted(() => ({
   success: vi.fn(),
@@ -433,5 +435,109 @@ describe("priceData thunk failures", () => {
       quoteSymbol: "USD",
       baseSymbols: ["BTC", "LTC"],
     });
+  });
+});
+
+describe("demo mode", () => {
+  const createDemoStore = () => {
+    const base = createBaseState();
+    return makeStore({
+      ...base,
+      core: { ...base.core, mode: "demo" },
+      portfolio: createDemoPortfolio(1),
+    });
+  };
+
+  test("startDemo enters demo mode, clears api keys and installs demo portfolio", async () => {
+    const base = createBaseState();
+    const store = makeStore({
+      ...base,
+      apiKeys: {
+        ...base.apiKeys,
+        data: { coinmate: { exchangeId: "coinmate", apiKey: "key", secret: "secret" } },
+      },
+      portfolio: {
+        coinmate: { loading: false, error: null, lastUpdated: 1, data: { BTC: 1 } },
+      },
+    });
+
+    await store.dispatch(startDemo());
+
+    const state = store.getState();
+    expect(state.core.mode).toBe("demo");
+    expect(state.core.init).toBe(true);
+    expect(state.apiKeys.data).toEqual({});
+    expect(state.portfolio).not.toHaveProperty("coinmate");
+    expect(Object.keys(state.portfolio)).toEqual(["binance", "coinbase", "kraken"]);
+    expect(state.portfolio.binance.data).toEqual({ BTC: 0.85, ETH: 6.2, SOL: 45 });
+  });
+
+  test("fetchInitData skips exchange and price services in demo mode", async () => {
+    const store = createDemoStore();
+
+    await store.dispatch(fetchInitData());
+
+    expect(exchangeServiceMock.getExchangesList).not.toHaveBeenCalled();
+    expect(exchangeServiceMock.fetchExchangeAccountBalance).not.toHaveBeenCalled();
+    expect(priceDataServiceMock.fetchCurrentPrice).not.toHaveBeenCalled();
+    expect(priceDataServiceMock.fetchOHLCV).not.toHaveBeenCalled();
+
+    const state = store.getState();
+    expect(Object.keys(state.portfolio)).toEqual(["binance", "coinbase", "kraken"]);
+    expect(state.priceData.currentPriceData).toEqual({
+      BTC: 95000,
+      ETH: 3400,
+      SOL: 190,
+      LINK: 22,
+      ADA: 0.95,
+    });
+    expect(state.priceData.histoData.BTC.length).toBeGreaterThan(0);
+  });
+
+  test("fetchCurrentPriceData uses demo prices and skips the service", async () => {
+    const store = createDemoStore();
+
+    await store.dispatch(fetchCurrentPriceData());
+
+    expect(priceDataServiceMock.fetchCurrentPrice).not.toHaveBeenCalled();
+    expect(store.getState().priceData.currentPriceData).toEqual({
+      BTC: 95000,
+      ETH: 3400,
+      SOL: 190,
+      LINK: 22,
+      ADA: 0.95,
+    });
+  });
+
+  test("fetchHistoData uses demo series and skips the service", async () => {
+    const store = createDemoStore();
+
+    await store.dispatch(fetchHistoData());
+
+    expect(priceDataServiceMock.fetchOHLCV).not.toHaveBeenCalled();
+    const histo = store.getState().priceData.histoData;
+    expect(Object.keys(histo).sort()).toEqual(["ADA", "BTC", "ETH", "LINK", "SOL"]);
+    expect(histo.BTC.length).toBe(121);
+  });
+
+  test("changeQuoteCurrency stays offline in demo mode", async () => {
+    const store = createDemoStore();
+
+    await store.dispatch(changeQuoteCurrency("EUR"));
+
+    expect(store.getState().core.quoteSymbol).toBe("EUR");
+    expect(priceDataServiceMock.fetchCurrentPrice).not.toHaveBeenCalled();
+    expect(priceDataServiceMock.fetchOHLCV).not.toHaveBeenCalled();
+    expect(store.getState().priceData.currentPriceData.BTC).toBe(87400);
+  });
+
+  test("changeTimeFrame stays offline in demo mode", async () => {
+    const store = createDemoStore();
+
+    await store.dispatch(changeTimeFrame(TF_1D));
+
+    expect(store.getState().priceData.timeframe).toBe(TF_1D);
+    expect(priceDataServiceMock.fetchOHLCV).not.toHaveBeenCalled();
+    expect(store.getState().priceData.histoData.BTC.length).toBe(97);
   });
 });

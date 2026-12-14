@@ -1,9 +1,10 @@
 import { createAction, createSlice } from "@reduxjs/toolkit";
 import { toast } from "sonner";
 import { TIME_FRAMES, type TimeFrameId } from "@/lib/constants";
+import { buildDemoCurrentPrices, buildDemoHistoData } from "@/lib/demoData";
 import { fetchCurrentPrice, fetchOHLCV } from "@/lib/priceDataService";
 import type { CurrentPriceData, HistoData, PriceDataState, RootState } from "@/lib/types";
-import { quoteSymbolSelector } from "@/store/modules/core";
+import { isDemoModeSelector, quoteSymbolSelector } from "@/store/modules/core";
 import { portfolioSymbolsSelector } from "@/store/modules/portfolio";
 import { initialPriceDataState } from "@/store/defaults";
 import type { AppThunk } from "@/store/thunk";
@@ -84,6 +85,21 @@ export const fetchHistoData = (): AppThunk<Promise<void>> => async (dispatch, ge
     quoteSymbol: quoteSymbolSelector(state),
   };
 
+  if (isDemoModeSelector(state)) {
+    const symbols = portfolioSymbolsSelector()(state);
+    const baseSymbols = Object.keys(symbols);
+    dispatch(
+      histoPriceDataSuccess(
+        buildDemoHistoData({
+          baseSymbols,
+          timeframe: params.timeframe,
+          quoteSymbol: params.quoteSymbol,
+        }),
+      ),
+    );
+    return;
+  }
+
   try {
     const symbols = portfolioSymbolsSelector()(state);
     const baseSymbols = Object.keys(symbols);
@@ -101,6 +117,13 @@ export const fetchCurrentPriceData = (): AppThunk<Promise<void>> => async (dispa
 
   const state = getState();
   const quoteSymbol = quoteSymbolSelector(state);
+
+  if (isDemoModeSelector(state)) {
+    const symbols = portfolioSymbolsSelector()(state);
+    const baseSymbols = Object.keys(symbols);
+    dispatch(currentPriceDataSuccess(buildDemoCurrentPrices(baseSymbols, quoteSymbol)));
+    return;
+  }
 
   try {
     const symbols = portfolioSymbolsSelector()(state);

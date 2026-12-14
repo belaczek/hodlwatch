@@ -1,4 +1,4 @@
-import type { ModalType, QuoteSymbol, TimeFrameId } from "./constants";
+import type { DataMode, ModalType, QuoteSymbol, TimeFrameId } from "./constants";
 
 export type { ModalType };
 
@@ -76,6 +76,7 @@ export interface PriceDataState {
 export interface CoreState {
   init: boolean;
   serviceWorkerUpdated: boolean;
+  mode: DataMode;
   exchangeFilterId: string | null;
   symbolFilterId: string | null;
   quoteSymbol: QuoteSymbol;

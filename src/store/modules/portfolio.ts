@@ -16,6 +16,7 @@ const portfolioDataFailure = createAction<{
   exchangeId: string;
   error: unknown;
 }>("PORTFOLIO_DATA_FAILURE");
+const replacePortfolioAction = createAction<PortfolioState>("REPLACE_PORTFOLIO");
 
 const portfolioSlice = createSlice({
   name: "portfolio",
@@ -23,6 +24,15 @@ const portfolioSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
+      .addCase(replacePortfolioAction, (_state, action) => {
+        const next: PortfolioState = {};
+        for (const [exchangeId, entry] of Object.entries(action.payload)) {
+          if (exchangeId && entry) {
+            next[exchangeId] = { ...entry, data: { ...entry.data } };
+          }
+        }
+        return next;
+      })
       .addCase(deletePortfolioDataAction, (state, action) => {
         const { exchangeId } = action.payload;
         if (Object.prototype.hasOwnProperty.call(state, exchangeId)) {
@@ -77,6 +87,10 @@ export default portfolioSlice.reducer;
 export const deletePortfolioData = (
   exchangeId: string,
 ): ReturnType<typeof deletePortfolioDataAction> => deletePortfolioDataAction({ exchangeId });
+
+export const replacePortfolio = (
+  state: PortfolioState,
+): ReturnType<typeof replacePortfolioAction> => replacePortfolioAction(state);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);

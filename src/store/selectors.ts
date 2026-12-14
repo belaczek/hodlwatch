@@ -1,5 +1,6 @@
 import { createSelector } from "@reduxjs/toolkit";
 import { absoluteChange, multiply, percentageChange, roundValue, sum } from "@/lib/calcFloat";
+import { DEMO_EXCHANGES } from "@/lib/demoData";
 import type {
   CurrentPriceData,
   ExchangeInfo,
@@ -8,7 +9,7 @@ import type {
   RootState,
 } from "@/lib/types";
 import { apiKeysSelector } from "@/store/modules/apiKeys";
-import { activeExchangeFilterIdSelector } from "@/store/modules/core";
+import { activeExchangeFilterIdSelector, dataModeSelector } from "@/store/modules/core";
 import { exchangesListSelector } from "@/store/modules/exchanges";
 import { portfolioSymbolsSelector } from "@/store/modules/portfolio";
 import { currentPriceDataStateSelector, histoDataStateSelector } from "@/store/modules/priceData";
@@ -90,21 +91,28 @@ const mergeAllHistoData = (
  * Get list of connected exchanges.
  */
 export const savedExchangesListSelector = createSelector(
-  [exchangesListSelector, apiKeysSelector],
-  (exchanges, apiKeys): ExchangeInfo[] =>
-    Object.values(apiKeys).map(({ exchangeId }) => {
+  [exchangesListSelector, apiKeysSelector, dataModeSelector],
+  (exchanges, apiKeys, mode): ExchangeInfo[] => {
+    if (mode === "demo") {
+      return DEMO_EXCHANGES.map((exchange) => ({ ...exchange }));
+    }
+    return Object.values(apiKeys).map(({ exchangeId }) => {
       const exchange = exchanges.find((item) => item.id === exchangeId);
       return exchange ? { ...exchange } : { id: exchangeId, name: exchangeId };
-    }),
+    });
+  },
 );
 
 /**
  * Get list of all unused exchanges.
  */
 export const unusedExchangesListSelector = createSelector(
-  [exchangesListSelector, apiKeysSelector],
-  (exchanges, apiKeys): ExchangeInfo[] =>
-    exchanges.filter(({ id }) => {
+  [exchangesListSelector, apiKeysSelector, dataModeSelector],
+  (exchanges, apiKeys, mode): ExchangeInfo[] => {
+    if (mode === "demo") {
+      return [];
+    }
+    return exchanges.filter(({ id }) => {
       if (!Object.prototype.hasOwnProperty.call(apiKeys, id)) {
         return true;
       }
@@ -113,7 +121,8 @@ export const unusedExchangesListSelector = createSelector(
         return true;
       }
       return isRecord(credentials) && Object.keys(credentials).length === 0;
-    }),
+    });
+  },
 );
 
 /**
@@ -124,7 +133,7 @@ export const activeExchangeFilterSelector = (state: RootState): ExchangeInfo | u
   if (!exchangeId) {
     return undefined;
   }
-  return exchangesListSelector(state).find((exchange) => exchange.id === exchangeId);
+  return savedExchangesListSelector(state).find((exchange) => exchange.id === exchangeId);
 };
 
 /**

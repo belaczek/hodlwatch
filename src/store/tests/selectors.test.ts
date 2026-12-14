@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 import { DEFAULT_PROXY_URL, DEFAULT_QUOTE_SYMBOL, TF_1M } from "@/lib/constants";
+import { DEMO_EXCHANGES } from "@/lib/demoData";
 import type { RootState } from "@/lib/types";
 import {
   activeExchangeFilterSelector,
@@ -16,6 +17,7 @@ const testState: RootState = {
   core: {
     init: false,
     serviceWorkerUpdated: false,
+    mode: "live",
     exchangeFilterId: null,
     symbolFilterId: null,
     quoteSymbol: DEFAULT_QUOTE_SYMBOL,
@@ -289,5 +291,34 @@ describe("global selectors", () => {
       priceData: { ...testState.priceData, histoData: {} },
     };
     expect(chartDataMarketValueSelector()(emptyHistoState)).toBeUndefined();
+  });
+});
+
+describe("demo mode selectors", () => {
+  const demoState: RootState = {
+    ...testState,
+    core: { ...testState.core, mode: "demo", exchangeFilterId: "binance" },
+  };
+
+  test("savedExchangesListSelector returns copies of demo exchanges", () => {
+    const res = savedExchangesListSelector(demoState);
+    expect(res).toEqual([
+      { id: "binance", name: "Binance" },
+      { id: "coinbase", name: "Coinbase" },
+      { id: "kraken", name: "Kraken" },
+    ]);
+    expect(res).not.toBe(DEMO_EXCHANGES);
+    expect(res[0]).not.toBe(DEMO_EXCHANGES[0]);
+  });
+
+  test("unusedExchangesListSelector is empty in demo mode", () => {
+    expect(unusedExchangesListSelector(demoState)).toEqual([]);
+  });
+
+  test("activeExchangeFilterSelector resolves the demo exchange name", () => {
+    expect(activeExchangeFilterSelector(demoState)).toEqual({
+      id: "binance",
+      name: "Binance",
+    });
   });
 });

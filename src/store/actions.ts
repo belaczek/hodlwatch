@@ -1,13 +1,19 @@
 import { toast } from "sonner";
+import { createDemoPortfolio } from "@/lib/demoData";
 import type { ApiCredentials } from "@/lib/types";
 import {
   apiKeysSelector,
+  clearApiKeys,
   deleteExchangeCredentials,
   setExchangeCredentials,
 } from "@/store/modules/apiKeys";
-import { setQuoteCurrency } from "@/store/modules/core";
+import { isDemoModeSelector, setQuoteCurrency, startDemoMode } from "@/store/modules/core";
 import { initExchangesList } from "@/store/modules/exchanges";
-import { fetchAllPortfolioData, fetchPortfolioData } from "@/store/modules/portfolio";
+import {
+  fetchAllPortfolioData,
+  fetchPortfolioData,
+  replacePortfolio,
+} from "@/store/modules/portfolio";
 import { fetchCurrentPriceData, fetchHistoData } from "@/store/modules/priceData";
 import type { AppThunk } from "@/store/thunk";
 
@@ -20,12 +26,24 @@ import type { AppThunk } from "@/store/thunk";
  * Initialize all app data.
  */
 export const fetchInitData = (): AppThunk<Promise<void>> => async (dispatch, getState) => {
+  if (isDemoModeSelector(getState())) {
+    dispatch(replacePortfolio(createDemoPortfolio()));
+    await dispatch(fetchCurrentPriceData());
+    await dispatch(fetchHistoData());
+    return;
+  }
   const hasConfiguredExchanges = Object.keys(apiKeysSelector(getState())).length > 0;
   if (hasConfiguredExchanges) {
     await Promise.all([dispatch(initExchangesList()), dispatch(fetchAllPortfolioData())]);
   }
   await dispatch(fetchCurrentPriceData());
   await dispatch(fetchHistoData());
+};
+
+export const startDemo = (): AppThunk<Promise<void>> => async (dispatch) => {
+  dispatch(startDemoMode());
+  dispatch(clearApiKeys());
+  dispatch(replacePortfolio(createDemoPortfolio()));
 };
 
 /**

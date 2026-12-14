@@ -1,5 +1,8 @@
 export const APP_NAME = "hodl.watch";
 
+export const DATA_MODES = ["live", "demo"] as const;
+export type DataMode = (typeof DATA_MODES)[number];
+
 export const DEFAULT_QUOTE_SYMBOL = "USD";
 export const QUOTE_SYMBOL_LIST = ["USD", "EUR", "GBP", "CHF", "CZK"] as const;
 export type QuoteSymbol = (typeof QUOTE_SYMBOL_LIST)[number];
