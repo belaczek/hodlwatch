@@ -20,7 +20,7 @@ The app stores all of your data in browser `localStorage`. API keys only leave y
 - pnpm 12
 - [Vite+](https://viteplus.dev/) via the `vp` CLI for dev, build, preview, checks, tests, formatting and staged-file hooks
 - React 19
-- TypeScript 7 in strict mode
+- TypeScript 7 via Vite+'s bundled `tsrs` compiler in strict mode
 - [TanStack Router](https://tanstack.com/router) for SPA routing
 - Redux Toolkit 2 + React-Redux 9
 - Tailwind CSS 4 with the Vite plugin
@@ -91,7 +91,7 @@ pnpm check         # Oxfmt + Oxlint + type checks via vp
 pnpm test          # Vitest via vp
 pnpm test:coverage # coverage report
 pnpm test:e2e      # Playwright end-to-end tests against the production build
-pnpm typecheck     # TypeScript 7 strict check
+pnpm typecheck     # Vite+ tsrs type check (vp check --no-fmt --no-lint)
 ```
 
 The E2E suite mocks exchange and price API responses so it runs offline and never uses real credentials.
@@ -129,7 +129,7 @@ All user data is stored under the `localStorage` key `state`. Existing data from
 
 ## Tooling notes
 
-- `vite.config.ts` holds the single Vite+ configuration for Vite plugins, Vitest, Oxlint, Oxfmt and staged-file checks.
+- `vite.config.ts` holds the single Vite+ configuration for Vite plugins, Vitest, Oxlint, Oxfmt, tsrs type checks and staged-file checks. Vite+ bundles `tsrs` (the Rust port of the TypeScript 7 compiler), so there is no separate `typescript` package to maintain.
 - `pnpm check` runs Oxfmt formatting checks, Oxlint linting (with type-aware rules) and type checks. Use `pnpm exec vp check --fix` to format and apply safe lint fixes.
 - `pnpm exec vp staged` runs the staged-file check configured in `vite.config.ts`; `.vite-hooks/pre-commit` invokes it after `vp config`.
 - `scripts/post-build.mjs` copies the built SPA shell to `dist/app/index.html` and `dist/404.html` for GitHub Pages deep links and verifies `.nojekyll` and `CNAME` are present.

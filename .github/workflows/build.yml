@@ -39,7 +39,7 @@ jobs:
       - name: Check (format, lint, typecheck)
         run: pnpm check
 
-      - name: Typecheck (TypeScript 7)
+      - name: Typecheck (Vite+ tsrs)
         run: pnpm typecheck
 
       - name: Test
