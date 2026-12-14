@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { APP_NAME } from "@/lib/constants";
 import { appStateSelector, setAppInitialized } from "@/store/modules/core";
+import { startDemo } from "@/store/actions";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import Spinner from "@/components/Spinner";
 
@@ -9,7 +10,7 @@ export default function IntroPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const appIsInitialized = useAppSelector(appStateSelector);
-  const [btnIsLoading, setBtnIsLoading] = useState(false);
+  const [loadingMode, setLoadingMode] = useState<"live" | "demo" | null>(null);
 
   useEffect(() => {
     if (appIsInitialized) {
@@ -18,11 +19,19 @@ export default function IntroPage() {
   }, [appIsInitialized, navigate]);
 
   const handleLoadApp = () => {
-    if (btnIsLoading) {
+    if (loadingMode) {
       return;
     }
-    setBtnIsLoading(true);
+    setLoadingMode("live");
     dispatch(setAppInitialized());
+  };
+
+  const handleLoadDemo = () => {
+    if (loadingMode) {
+      return;
+    }
+    setLoadingMode("demo");
+    void dispatch(startDemo());
   };
 
   if (appIsInitialized) {
@@ -54,17 +63,29 @@ export default function IntroPage() {
           <p className="mt-3 text-base text-slate-600 sm:text-lg">
             cryptocurrency portfolio tracking app
           </p>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-col items-center gap-3">
             <button
               type="button"
               onClick={handleLoadApp}
-              disabled={btnIsLoading}
+              disabled={loadingMode !== null}
               className="inline-flex min-w-40 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {btnIsLoading && <Spinner className="text-white" />}
+              {loadingMode === "live" && <Spinner className="text-white" />}
               start using
             </button>
+            <button
+              type="button"
+              onClick={handleLoadDemo}
+              disabled={loadingMode !== null}
+              className="inline-flex min-w-40 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600 disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {loadingMode === "demo" && <Spinner className="text-slate-500" />}
+              explore demo
+            </button>
           </div>
+          <p className="mt-4 text-sm text-slate-500">
+            the demo uses sample exchanges, holdings and simulated prices. no exchange keys needed.
+          </p>
         </div>
       </main>
       <footer className="px-4 pb-8 text-center text-sm text-slate-500 sm:px-6">

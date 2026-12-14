@@ -332,4 +332,61 @@ test.describe("hodl.watch", () => {
     });
     await expect(page.getByRole("button", { name: "CoinMate" })).toBeVisible();
   });
+
+  test("explore demo loads sample data offline and exits back to intro", async ({ page }) => {
+    const { cryptoRequests, coinmateRequests } = await mockExternalApis(page);
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "explore demo" }).click();
+    await expect(page).toHaveURL(/\/app\/?$/);
+
+    await expect(page.getByText("199095 USD").first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Demo data")).toBeVisible();
+
+    await expect(page.getByRole("button", { name: "Binance" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Coinbase" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Kraken" })).toBeVisible();
+    for (const symbol of ["BTC", "ETH", "SOL", "LINK", "ADA"]) {
+      await expect(page.getByRole("button", { name: symbol })).toBeVisible();
+    }
+    await expect(page.locator("svg.recharts-surface")).toBeVisible();
+
+    expect(cryptoRequests.length).toBe(0);
+    expect(coinmateRequests.length).toBe(0);
+
+    await page.getByRole("button", { name: "BTC" }).click();
+    await expect(page.getByText("Detail")).toBeVisible();
+    await expect(page.getByRole("button", { name: "back to all" })).toBeVisible();
+    await page.getByRole("button", { name: "back to all" }).click();
+
+    await page.getByRole("button", { name: "Binance" }).click();
+    await expect(page.getByText("portfolio at Binance")).toBeVisible();
+    await page.getByRole("button", { name: "back to all" }).click();
+
+    await page.getByRole("tab", { name: "1W" }).click();
+    await expect(page.getByText("7 days change")).toBeVisible();
+    expect(cryptoRequests.length).toBe(0);
+    expect(coinmateRequests.length).toBe(0);
+
+    await page.getByRole("button", { name: "Options" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("quote currency").selectOption("EUR");
+    await expect(page.getByText("183167.4 EUR").first()).toBeVisible({ timeout: 15_000 });
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    expect(cryptoRequests.length).toBe(0);
+    expect(coinmateRequests.length).toBe(0);
+
+    await page.reload();
+    await expect(page.getByText("Demo data")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("183167.4 EUR").first()).toBeVisible({ timeout: 15_000 });
+    await expect.poll(async () => (await readStoredState(page))?.core?.mode).toBe("demo");
+
+    await page.getByRole("button", { name: "exit demo" }).click();
+    await expect(page.getByRole("button", { name: "start using" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect.poll(async () => (await readStoredState(page))?.core?.init ?? false).toBe(false);
+    expect((await readStoredState(page))?.core?.mode).toBeUndefined();
+  });
 });

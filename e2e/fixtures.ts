@@ -38,6 +38,7 @@ export interface CryptoCompareRequest {
 
 export async function mockExternalApis(page: Page) {
   const cryptoRequests: CryptoCompareRequest[] = [];
+  const coinmateRequests: string[] = [];
 
   await page.route("https://min-api.cryptocompare.com/**", async (route) => {
     const url = new URL(route.request().url());
@@ -101,6 +102,7 @@ export async function mockExternalApis(page: Page) {
 
   await page.route("https://coinmate.io/**", async (route) => {
     const request = route.request();
+    coinmateRequests.push(request.url());
     if (request.method() === "OPTIONS") {
       await route.fulfill({ status: 204, headers: corsHeaders, body: "" });
       return;
@@ -161,7 +163,7 @@ export async function mockExternalApis(page: Page) {
     });
   });
 
-  return { cryptoRequests };
+  return { cryptoRequests, coinmateRequests };
 }
 
 export const seededState = {
@@ -209,7 +211,7 @@ export async function seedState(page: Page, state: unknown) {
 }
 
 export interface StoredState {
-  core?: { init?: boolean; quoteSymbol?: string };
+  core?: { init?: boolean; quoteSymbol?: string; mode?: string };
   apiKeys?: {
     data?: Record<string, { apiKey?: string; secret?: string; uid?: string }>;
   };

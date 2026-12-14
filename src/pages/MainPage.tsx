@@ -12,14 +12,16 @@ import {
   activeExchangeFilterIdSelector,
   activeSymbolFilterSelector,
   appStateSelector,
+  isDemoModeSelector,
   quoteSymbolSelector,
+  resetApp,
 } from "@/store/modules/core";
-import { apiKeysSelector } from "@/store/modules/apiKeys";
 import { activeTimeFrameSelector, currentPriceDataStateSelector } from "@/store/modules/priceData";
 import {
   activeExchangeFilterSelector,
   marketValueSelector,
   portfolioPerformanceSelector,
+  savedExchangesListSelector,
 } from "@/store/selectors";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
@@ -28,13 +30,14 @@ export default function MainPage() {
   const navigate = useNavigate();
 
   const appIsInitialized = useAppSelector(appStateSelector);
+  const isDemo = useAppSelector(isDemoModeSelector);
   const exchangeFilterId = useAppSelector(activeExchangeFilterIdSelector);
   const symbolFilterId = useAppSelector(activeSymbolFilterSelector);
   const quoteSymbol = useAppSelector(quoteSymbolSelector) ?? DEFAULT_QUOTE_SYMBOL;
   const activeTimeFrame = useAppSelector(activeTimeFrameSelector) ?? TF_1M;
   const currentPriceData = useAppSelector(currentPriceDataStateSelector);
   const filterExchange = useAppSelector(activeExchangeFilterSelector);
-  const exchanges = useAppSelector(apiKeysSelector);
+  const savedExchanges = useAppSelector(savedExchangesListSelector);
 
   const selectMarketValue = useMemo(
     () =>
@@ -73,10 +76,30 @@ export default function MainPage() {
 
   const exchangeFilterName = filterExchange?.name ?? null;
   const symbolFilterPrice = symbolFilterId ? currentPriceData?.[symbolFilterId] : undefined;
-  const appIsNotEmpty = Object.keys(exchanges ?? {}).length > 0;
+  const appIsNotEmpty = savedExchanges.length > 0;
 
   return (
     <AppLayout>
+      {isDemo && (
+        <div className="border-b border-amber-200 bg-amber-50">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+            <p className="text-sm text-amber-800">
+              <span className="font-semibold">Demo data</span>
+              <span className="text-amber-700">
+                {" "}
+                uses sample exchanges, holdings and simulated prices.
+              </span>
+            </p>
+            <button
+              type="button"
+              onClick={() => dispatch(resetApp())}
+              className="rounded-md border border-amber-300 px-2.5 py-1 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+            >
+              exit demo
+            </button>
+          </div>
+        </div>
+      )}
       {appIsNotEmpty ? (
         <>
           <section className="px-4 pt-6 sm:px-6 lg:px-8">

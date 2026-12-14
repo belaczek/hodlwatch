@@ -7,7 +7,7 @@ import { scrollToTop } from "@/lib/scrollToTop";
 import ExchangeApiForm from "@/containers/ExchangeApiForm";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchInitData } from "@/store/actions";
-import { quoteSymbolSelector, setExchangeFilter } from "@/store/modules/core";
+import { isDemoModeSelector, quoteSymbolSelector, setExchangeFilter } from "@/store/modules/core";
 import { portfolioStateSelector } from "@/store/modules/portfolio";
 import { exchangesListSelector } from "@/store/modules/exchanges";
 import { initExchangesList } from "@/store/modules/exchanges";
@@ -49,6 +49,7 @@ const selectExchangeRows = createSelector(
 export default function ExchangesListContainer() {
   const dispatch = useAppDispatch();
   const quoteSymbol = useAppSelector(quoteSymbolSelector);
+  const isDemo = useAppSelector(isDemoModeSelector);
 
   const [showExchangeForm, setShowExchangeForm] = useState(false);
   const [editExchangeId, setEditExchangeId] = useState<string | null>(null);
@@ -78,10 +79,16 @@ export default function ExchangesListContainer() {
     setEditExchangeId(null);
   }, []);
 
-  const handleOpenExchangeForm = useCallback((id?: string) => {
-    setEditExchangeId(id ?? null);
-    setShowExchangeForm(true);
-  }, []);
+  const handleOpenExchangeForm = useCallback(
+    (id?: string) => {
+      if (isDemo) {
+        return;
+      }
+      setEditExchangeId(id ?? null);
+      setShowExchangeForm(true);
+    },
+    [isDemo],
+  );
 
   const handleSetFilter = useCallback(
     (id: string) => {
@@ -102,14 +109,22 @@ export default function ExchangesListContainer() {
       {appIsNotEmpty && (
         <div className="mb-3 flex items-center gap-3">
           <h2 className="text-lg font-semibold text-slate-900">exchanges</h2>
-          <button
-            type="button"
-            onClick={handleRefresh}
-            className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-          >
-            refresh
-          </button>
+          {!isDemo && (
+            <button
+              type="button"
+              onClick={handleRefresh}
+              className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            >
+              refresh
+            </button>
+          )}
         </div>
+      )}
+
+      {isDemo && (
+        <p className="mb-3 text-sm text-slate-500">
+          demo exchanges are sample data and are read-only
+        </p>
       )}
 
       {showExchangeForm && (
@@ -133,7 +148,7 @@ export default function ExchangesListContainer() {
                   <th scope="col" className="py-2 text-right font-semibold">
                     market value
                   </th>
-                  <td className="py-2" />
+                  {!isDemo && <td className="py-2" />}
                 </tr>
                 {exchanges.map((exchange, index) => (
                   <tr
@@ -160,32 +175,36 @@ export default function ExchangesListContainer() {
                         {exchange.marketValue} {quoteSymbol}
                       </span>
                     </td>
-                    <td className="py-3 text-center align-middle">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenExchangeForm(exchange.id)}
-                        className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                      >
-                        edit
-                      </button>
-                    </td>
+                    {!isDemo && (
+                      <td className="py-3 text-center align-middle">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenExchangeForm(exchange.id)}
+                          className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                        >
+                          edit
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </>
             )}
-            <tr>
-              <td className="pt-3 text-center" colSpan={3}>
-                {!showExchangeForm && (
-                  <button
-                    type="button"
-                    onClick={() => handleOpenExchangeForm()}
-                    className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
-                  >
-                    add exchange
-                  </button>
-                )}
-              </td>
-            </tr>
+            {!isDemo && (
+              <tr>
+                <td className="pt-3 text-center" colSpan={3}>
+                  {!showExchangeForm && (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenExchangeForm()}
+                      className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                    >
+                      add exchange
+                    </button>
+                  )}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
