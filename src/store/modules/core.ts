@@ -14,7 +14,6 @@ import type { AppThunk } from "@/store/thunk";
 export { getInitializedCoreState, INITIAL_CORE_STATE };
 
 const initApp = createAction("INIT_APP");
-const updateServiceWorkerAction = createAction("UPDATE_SERVICE_WORKER");
 const setExchangeFilterAction = createAction<string | null | undefined>("SET_EXCHANGE_FILTER");
 const setSymbolFilterAction = createAction<string | null | undefined>("SET_SYMBOL_FILTER");
 const setQuoteCurrencyAction = createAction<QuoteSymbol>("SET_QUOTE_CURRENCY");
@@ -28,9 +27,6 @@ const coreSlice = createSlice({
     builder
       .addCase(initApp, (state) => {
         state.init = true;
-      })
-      .addCase(updateServiceWorkerAction, (state) => {
-        state.serviceWorkerUpdated = true;
       })
       .addCase(startDemoAction, (state) => {
         state.init = true;
@@ -61,7 +57,6 @@ const isQuoteSymbol = (value: unknown): value is QuoteSymbol =>
   typeof value === "string" && (QUOTE_SYMBOL_LIST as readonly string[]).includes(value);
 
 export const setAppInitialized = initApp;
-export const updateServiceWorker = updateServiceWorkerAction;
 export const startDemoMode = startDemoAction;
 
 export const resetApp = (): AppThunk<void> => () => {
@@ -90,9 +85,6 @@ export const activeFilterSelector = (state: Partial<Pick<RootState, "core">>): s
 
 export const appStateSelector = (state: Partial<Pick<RootState, "core">>): boolean =>
   state.core?.init ?? false;
-
-export const serviceWorkerIsUpdatedSelector = (state: Partial<Pick<RootState, "core">>): boolean =>
-  state.core?.serviceWorkerUpdated ?? false;
 
 export const quoteSymbolSelector = (state: Partial<Pick<RootState, "core">>): QuoteSymbol =>
   state.core?.quoteSymbol ?? DEFAULT_QUOTE_SYMBOL;

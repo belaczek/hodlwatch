@@ -12,18 +12,15 @@ import reducer, {
   isDemoModeSelector,
   quoteSymbolSelector,
   resetFilters,
-  serviceWorkerIsUpdatedSelector,
   setAppInitialized,
   setExchangeFilter,
   setQuoteCurrency,
   setSymbolFilter,
   startDemoMode,
-  updateServiceWorker,
 } from "@/store/modules/core";
 
 const initialState: CoreState = {
   init: false,
-  serviceWorkerUpdated: false,
   mode: "live",
   exchangeFilterId: null,
   symbolFilterId: null,
@@ -44,11 +41,6 @@ describe("core actions", () => {
   test("should set app initialized", () => {
     const state = reducer(initialState, setAppInitialized());
     expect(state).toHaveProperty("init", true);
-  });
-
-  test("should set sw update", () => {
-    const state = reducer(initialState, updateServiceWorker());
-    expect(state).toHaveProperty("serviceWorkerUpdated", true);
   });
 
   test("should set symbol filter and clear exchange filter", () => {
@@ -129,11 +121,6 @@ describe("core selectors", () => {
     const state = { core: { ...initialState, init: true } };
     expect(appStateSelector(state)).toEqual(true);
     expect(appStateSelector({ core: initialState })).toEqual(false);
-  });
-
-  test("should select sw update state", () => {
-    const state = { core: { ...initialState, serviceWorkerUpdated: true } };
-    expect(serviceWorkerIsUpdatedSelector(state)).toEqual(true);
   });
 
   test("should quote symbol", () => {

@@ -421,4 +421,50 @@ test.describe("hodl.watch", () => {
     expect(layout.chartWidth).toBe(layout.viewportWidth);
     await context.close();
   });
+
+  test("back to all and options are directly accessible on mobile", async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    await mockExternalApis(page);
+    await page.goto("/");
+    await page.getByRole("button", { name: "explore demo" }).click();
+    await expect(page.getByText("Demo data")).toBeVisible({ timeout: 15_000 });
+
+    await page.getByRole("button", { name: "BTC" }).click();
+    await expect(page.getByText("Detail")).toBeVisible();
+
+    await expect(page.getByRole("button", { name: "Toggle navigation menu" })).toHaveCount(0);
+    await expect(page.locator("#app-navbar-menu")).toHaveCount(0);
+    const optionsButton = page.getByRole("button", { name: "Options" });
+    await expect(optionsButton).toBeVisible();
+
+    const backButton = page.getByRole("button", { name: "back to all" });
+    await expect(backButton).toBeVisible();
+    const box = await backButton.boundingBox();
+    if (!box) {
+      throw new Error("back to all button has no bounding box");
+    }
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    const layout = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+    }));
+    expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewportWidth);
+
+    await backButton.click();
+    await expect(page.getByText("199095 USD").first()).toBeVisible();
+    await expect(backButton).toHaveCount(0);
+
+    await optionsButton.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("heading", { name: "settings" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await context.close();
+  });
 });

@@ -75,7 +75,6 @@ export interface PriceDataState {
 
 export interface CoreState {
   init: boolean;
-  serviceWorkerUpdated: boolean;
   mode: DataMode;
   exchangeFilterId: string | null;
   symbolFilterId: string | null;
