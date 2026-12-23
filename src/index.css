@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol";
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background-color: #f8fafc;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.intro-backdrop {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgb(16 185 129 / 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 100%, rgb(56 189 248 / 0.1), transparent 70%);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.15s ease-out both;
+}
+
+.animate-modal-in {
+  animation: modal-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-in,
+  .animate-modal-in {
+    animation: none;
+  }
+}
+
+@layer utilities {
+  .u-textTruncate {
+    overflow: hidden !important;
+    max-width: 100% !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    word-wrap: normal !important;
+  }
+
+  .u-textBreak {
+    word-wrap: break-word !important;
+  }
+
+  .u-textNoWrap {
+    white-space: nowrap !important;
+  }
+
+  .u-textLeft {
+    text-align: left !important;
+  }
+
+  .u-textCenter {
+    text-align: center !important;
+  }
+
+  .u-textRight {
+    text-align: right !important;
+  }
+
+  .u-textInheritColor {
+    color: inherit !important;
+  }
+
+  .u-textBold {
+    font-weight: 600 !important;
+  }
+
+  .u-textItalics {
+    font-style: italic !important;
+  }
+
+  .u-textUnderlined {
+    text-decoration: underline !important;
+  }
+
+  .u-textUpperCase {
+    text-transform: uppercase !important;
+  }
+
+  .u-textLowerCase {
+    text-transform: lowercase !important;
+  }
+
+  .u-userSelectNone {
+    user-select: none !important;
+  }
+
+  .bg-light {
+    background-color: #f8fafc !important;
+  }
+
+  .has-text-danger {
+    color: #dc2626 !important;
+  }
+
+  .has-text-success {
+    color: #059669 !important;
+  }
+}
