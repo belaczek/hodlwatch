@@ -12,6 +12,7 @@ The app stores all of your data in browser `localStorage`. API keys only leave y
 - Filter by exchange or coin, intuitive stacked chart, portfolio stats
 - Multiple quote currencies (USD, EUR, GBP, CHF, CZK)
 - Encrypted import/export of exchange credentials
+- Offline demo mode with sample exchanges, holdings and simulated prices
 - Private, client-side storage with no backend
 
 ## Modernized stack (2026)
@@ -88,6 +89,7 @@ Security defaults:
 
 ```sh
 pnpm check         # Oxfmt + Oxlint + type checks via vp
+pnpm audit --audit-level=low # fail on known CVEs in dependencies
 pnpm test          # Vitest via vp
 pnpm test:coverage # coverage report
 pnpm test:e2e      # Playwright end-to-end tests against the production build
@@ -103,6 +105,7 @@ The E2E suite mocks exchange and price API responses so it runs offline and neve
 - Imported data is schema-validated and sanitized against prototype pollution, including rejecting insecure proxy URLs.
 - Export accepts an optional passphrase for stronger protection; set one whenever you share or back up an export string.
 - Credentials and balances are never logged to the console.
+- CI runs `pnpm audit --audit-level=low` on every pull request and push, covering production and development dependencies. The verify job must pass before the GitHub Pages deploy job can run, so known vulnerabilities block both merging and deployment when the verify check is required in branch protection.
 - The local CORS proxy blocks SSRF targets and refuses plain HTTP targets.
 - A Content-Security-Policy meta tag is first in `index.html`, alongside a `no-referrer` policy and `noopener noreferrer` on external links. GitHub Pages cannot send custom HTTP headers, so `frame-ancestors` / `X-Frame-Options` must be added at a host that supports them.
 - Because `localStorage` is readable by scripts on the same origin, avoid installing untrusted browser extensions and keep the app updated. Encrypt exports with care.
@@ -122,7 +125,7 @@ src/
   store/        Redux Toolkit slices, thunks, selectors, persistence
   tests/        Vitest setup
 e2e/            Playwright browser tests
-scripts/        Hardened local CORS proxy and static build post-processing
+scripts/        Hardened local CORS proxy
 ```
 
 All user data is stored under the `localStorage` key `state`. Existing data from older versions is migrated automatically.

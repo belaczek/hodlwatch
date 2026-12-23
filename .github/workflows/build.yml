@@ -36,6 +36,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Audit dependencies for known CVEs
+        run: pnpm audit --audit-level=low
+
       - name: Check (format, lint, typecheck)
         run: pnpm check
 

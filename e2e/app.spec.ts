@@ -389,4 +389,36 @@ test.describe("hodl.watch", () => {
     await expect.poll(async () => (await readStoredState(page))?.core?.init ?? false).toBe(false);
     expect((await readStoredState(page))?.core?.mode).toBeUndefined();
   });
+
+  test("chart spans the full width on mobile", async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    await mockExternalApis(page);
+    await page.goto("/");
+    await page.getByRole("button", { name: "explore demo" }).click();
+    await expect(page.getByText("Demo data")).toBeVisible({ timeout: 15_000 });
+    const chart = page.locator("svg.recharts-surface");
+    await expect(chart).toBeVisible({ timeout: 15_000 });
+
+    const layout = await page.evaluate(() => {
+      const rect = document.querySelector("svg.recharts-surface")?.getBoundingClientRect();
+      return {
+        viewportWidth: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        chartLeft: rect?.left ?? null,
+        chartRight: rect?.right ?? null,
+        chartWidth: rect?.width ?? null,
+      };
+    });
+
+    expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewportWidth);
+    expect(layout.chartLeft).toBe(0);
+    expect(layout.chartRight).toBe(layout.viewportWidth);
+    expect(layout.chartWidth).toBe(layout.viewportWidth);
+    await context.close();
+  });
 });

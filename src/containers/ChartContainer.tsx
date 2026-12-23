@@ -123,12 +123,12 @@ export default function ChartContainer({
   );
 
   return (
-    <section className={`px-4 pt-6 sm:px-6 lg:px-8 ${className}`}>
-      <div className="mx-auto max-w-7xl rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+    <section className={`px-0 pt-6 sm:px-6 lg:px-8 ${className}`}>
+      <div className="mx-auto max-w-7xl border-y border-slate-200 bg-white py-3 sm:rounded-xl sm:border sm:p-5 sm:shadow-sm">
         <div id="portfolio-chart-panel" role="tabpanel" aria-label="Portfolio market value chart">
           <Chart chartData={chartData} baseSymbols={baseSymbols} quoteSymbol={quoteSymbol ?? ""} />
         </div>
-        <div className="mt-4">
+        <div className="mt-4 px-3 sm:px-0">
           <TimeFrames activeTf={activeTf} onChange={handleTfChange} />
         </div>
       </div>
