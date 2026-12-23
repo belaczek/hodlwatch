@@ -16,7 +16,6 @@ import {
 const testState: RootState = {
   core: {
     init: false,
-    serviceWorkerUpdated: false,
     mode: "live",
     exchangeFilterId: null,
     symbolFilterId: null,

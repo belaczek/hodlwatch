@@ -47,7 +47,6 @@ describe("persisted state migration", () => {
 
     expect(state.core).toEqual({
       init: true,
-      serviceWorkerUpdated: false,
       mode: "live",
       exchangeFilterId: null,
       symbolFilterId: null,
@@ -252,7 +251,6 @@ describe("persisted state migration", () => {
     const store = makeStore({
       core: {
         init: true,
-        serviceWorkerUpdated: false,
         mode: "live",
         exchangeFilterId: null,
         symbolFilterId: null,
