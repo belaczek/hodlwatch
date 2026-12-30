@@ -1,11 +1,14 @@
 import { useCallback, useMemo } from "react";
 import { createSelector } from "@reduxjs/toolkit";
+import { useAssetFeedKey, useCrowdMood } from "@/hooks/useCrowdMood";
+import { canHaveCrowdMood, MAX_COINS } from "@/lib/assetfeed";
 import { multiply, roundValue } from "@/lib/calcFloat";
 import { scrollToTop } from "@/lib/scrollToTop";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   activeExchangeFilterIdSelector,
   activeSymbolFilterSelector,
+  isDemoModeSelector,
   quoteSymbolSelector,
   setSymbolFilter,
 } from "@/store/modules/core";
@@ -83,6 +86,17 @@ export default function PortfolioListContainer({
   );
   const rows = useAppSelector(rowsSelector);
 
+  // Demo mode works offline, so it never asks AssetFeed.
+  const isDemo = useAppSelector(isDemoModeSelector);
+  const savedKey = useAssetFeedKey();
+  const assetFeedKey = isDemo ? "" : savedKey;
+  const moodSymbols = [...rows]
+    .sort((a, b) => b.marketValue - a.marketValue)
+    .map((row) => row.name)
+    .filter(canHaveCrowdMood)
+    .slice(0, MAX_COINS);
+  const { moods, error: moodError } = useCrowdMood(moodSymbols, assetFeedKey);
+
   const handleSetFilter = useCallback(
     (name: string) => {
       dispatch(setSymbolFilter(name));
@@ -122,6 +136,11 @@ export default function PortfolioListContainer({
                   >
                     {name}
                   </button>
+                  {assetFeedKey && moods[name] && (
+                    <span className="block text-xs text-slate-500">
+                      crowd: {moods[name].label} ({moods[name].asOf})
+                    </span>
+                  )}
                 </td>
                 <td className="py-3 text-right align-middle whitespace-nowrap text-slate-700">
                   {price} {quoteSymbol}
@@ -136,6 +155,25 @@ export default function PortfolioListContainer({
           </tbody>
         </table>
       </div>
+      {assetFeedKey && rows.length > 0 && (
+        <p className="mt-3 text-xs leading-relaxed text-slate-500">
+          Crowd mood is the lean of all public posts, from{" "}
+          <a
+            href="https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=hodlwatch"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-slate-700"
+          >
+            AssetFeed
+          </a>
+          . It is not a trading signal.
+        </p>
+      )}
+      {assetFeedKey && moodError && (
+        <p role="alert" className="mt-1.5 text-xs font-medium text-red-600">
+          {moodError}
+        </p>
+      )}
     </section>
   );
 }

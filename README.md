@@ -2,7 +2,7 @@
 
 Simple, yet powerful web app for automatic crypto portfolio tracking, with fancy chart.
 
-The app stores all of your data in browser `localStorage`. API keys only leave your browser when talking directly to the selected exchange (or an optional proxy you configure).
+The app stores all of your data in browser `localStorage`. Exchange API keys only leave your browser when talking directly to the selected exchange (or an optional proxy you configure). If you turn on the optional [crowd mood](#crowd-mood-optional), your AssetFeed key and the symbols of your largest holdings are sent to AssetFeed.
 
 ## Features
 
@@ -14,6 +14,14 @@ The app stores all of your data in browser `localStorage`. API keys only leave y
 - Encrypted import/export of exchange credentials
 - Offline demo mode with sample exchanges, holdings and simulated prices
 - Private, client-side storage with no backend
+
+## Crowd mood (optional)
+
+Paste an [AssetFeed](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=hodlwatch) API key in settings to see, next to each coin, how all public posts about it lean (Very bearish to Very bullish) and the date of that reading. It is a reading of posts, not a price and not a trading signal.
+
+- Off until a key is saved, and never requested in demo mode.
+- The symbols of up to 20 of your largest holdings are sent to AssetFeed; amounts, balances and exchange keys are not.
+- The key is stored in `localStorage` and is not included in exports. RESET removes it.
 
 ## Modernized stack (2026)
 
@@ -100,7 +108,7 @@ The E2E suite mocks exchange and price API responses so it runs offline and neve
 
 ## Security notes
 
-- API keys and secrets stay in browser memory and `localStorage`; they are never sent to any first-party server.
+- Exchange API keys and secrets stay in browser memory and `localStorage`; they are never sent to any first-party server. Turning on the optional crowd mood sends your AssetFeed key and the symbols of your largest holdings to AssetFeed.
 - Import/export uses Web Crypto: PBKDF2-SHA256 + AES-256-GCM with a versioned format and optional user passphrase. Legacy CryptoJS export strings are still decryptable for backwards compatibility.
 - Imported data is schema-validated and sanitized against prototype pollution, including rejecting insecure proxy URLs.
 - Export accepts an optional passphrase for stronger protection; set one whenever you share or back up an export string.
