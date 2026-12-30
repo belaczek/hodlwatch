@@ -1,6 +1,8 @@
-import type { ChangeEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import ModalWrapper from "./ModalWrapper";
 import ImportExportFormContainer from "@/containers/ImportExportFormContainer";
+import { useAssetFeedKey } from "@/hooks/useCrowdMood";
+import { setAssetFeedKey } from "@/lib/assetfeed";
 import { openModal } from "@/store/modules/modals";
 import { changeQuoteCurrency } from "@/store/actions";
 import { quoteSymbolSelector } from "@/store/modules/core";
@@ -22,6 +24,14 @@ const isQuoteSymbol = (value: string): value is QuoteSymbol =>
 export default function SettingsModal({ closeModal }: SettingsModalProps) {
   const dispatch = useAppDispatch();
   const quoteSymbol = useAppSelector(quoteSymbolSelector);
+  const assetFeedKey = useAssetFeedKey();
+  const [keyDraft, setKeyDraft] = useState(assetFeedKey);
+
+  // Saved on submit, so a half-typed key is never sent.
+  const handleSaveKey = (event: FormEvent) => {
+    event.preventDefault();
+    setAssetFeedKey(keyDraft);
+  };
 
   const handleChangeQuoteCurrency = (event: ChangeEvent<HTMLSelectElement>) => {
     const value = event.target.value;
@@ -60,6 +70,37 @@ export default function SettingsModal({ closeModal }: SettingsModalProps) {
             ))}
           </select>
         </div>
+
+        <form onSubmit={handleSaveKey}>
+          <label
+            htmlFor="assetfeed-key"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
+          >
+            AssetFeed API key (optional)
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="assetfeed-key"
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              value={keyDraft}
+              onChange={(event) => setKeyDraft(event.target.value)}
+              className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+            >
+              save
+            </button>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+            Shows the crowd mood next to your coins. The symbols of your largest holdings are sent
+            to AssetFeed, amounts and exchange keys are not. The key stays in this browser and is
+            not part of the export.
+          </p>
+        </form>
 
         <ImportExportFormContainer />
 

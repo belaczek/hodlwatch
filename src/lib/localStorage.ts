@@ -1,3 +1,4 @@
+import { setAssetFeedKey } from "@/lib/assetfeed";
 import { getInitializedCoreState } from "@/lib/coreDefaults";
 import { decrypt, encrypt } from "@/lib/crypto";
 import { sanitizeProxyUrl } from "@/lib/proxyUrl";
@@ -156,6 +157,7 @@ export const clearStorage = (): void => {
   } catch {
     // Ignore storage failures.
   }
+  setAssetFeedKey("");
 };
 
 /**
